@@ -1,0 +1,17 @@
+{% extends "frontend/base.html" %}
+{% block content %}
+<section class="py-6"><div class="container container-narrow">
+  {% if success %}
+    <div class="text-center">
+      <div class="display-5 text-success mb-3"><i class="bi bi-check-circle"></i></div>
+      <h1 class="h2">Thank you</h1>
+      <p class="lead">{{ lead_form.success_message }}</p>
+      <a href="/" class="btn btn-brand mt-3">Back to homepage</a>
+    </div>
+  {% else %}
+    <h1 class="h2 mb-3">{{ lead_form.title|default:lead_form.name }}</h1>
+    {% if error %}<div class="alert alert-warning">{{ error }}</div>{% else %}<p class="text-muted">Please check the highlighted fields and send the form again.</p>{% endif %}
+    <div class="lead-form-card">{% include "frontend/partials/lead_form.html" with form=form lead_form=lead_form %}</div>
+  {% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,16 @@
+<aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
+  <a class="brand" href="{% url 'dashboard:home' %}">
+    <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+    <span class="text-truncate">{{ SITE_NAME }}</span>
+  </a>
+  <nav class="pb-4">
+    {% for section in dashboard_sidebar %}
+      {% if section.label %}<div class="nav-section">{{ section.label }}</div>{% endif %}
+      {% for item in section.items %}
+        <a class="nav-link{% if item.active %} active{% endif %}" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>
+          <i class="bi bi-{{ item.icon }}"></i><span class="flex-grow-1">{{ item.label }}</span>{% if item.badge %}<span class="badge rounded-pill text-bg-warning">{{ item.badge }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+</aside>

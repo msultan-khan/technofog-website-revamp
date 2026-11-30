@@ -1,0 +1,18 @@
+{% load site_tags %}{% with img=data.image %}
+<div class="row align-items-center g-5{% if s.image_position == 'left' %} flex-lg-row-reverse{% endif %}"{% if img and s.image_position == 'background' %} style="background:url('{{ img.url }}') center/cover"{% endif %}>
+  <div class="{% if img and s.image_position != 'background' %}col-lg-6{% else %}col-lg-9{% if s.align == 'center' %} mx-auto{% endif %}{% endif %}">
+    {% if s.badge %}<span class="hero-badge"><i class="bi bi-stars"></i>{{ s.badge }}</span>{% endif %}
+    {% if s.subtitle %}<span class="eyebrow d-block">{{ s.subtitle }}</span>{% endif %}
+    {% htag s.heading_element data.heading_text "display-hero mb-4" "display-hero mb-4" %}
+    {% if s.description %}<p class="lead mb-4">{{ s.description }}</p>{% endif %}
+    <div class="d-flex flex-wrap gap-3{% if s.align == 'center' %} justify-content-center{% endif %}">
+      {% if s.primary_label and s.primary_url %}<a href="{{ s.primary_url }}" class="btn btn-brand btn-lg">{{ s.primary_label }} <i class="bi bi-arrow-right ms-1"></i></a>{% endif %}
+      {% if s.secondary_label and s.secondary_url %}<a href="{{ s.secondary_url }}" class="btn {% if s.background == 'primary' or s.background == 'dark' %}btn-ghost-light{% else %}btn-outline-brand{% endif %} btn-lg">{{ s.secondary_label }}</a>{% endif %}
+    </div>
+    {% if s.trust_items %}<ul class="trust-list{% if s.align == 'center' %} justify-content-center{% endif %}">{% for t in s.trust_items %}<li><i class="bi bi-check-circle-fill"></i>{{ t.text }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% if img and s.image_position != 'background' %}
+  <div class="col-lg-6"><img class="hero-image" src="{{ img.url }}" alt="{{ img.alt_text }}" width="{{ img.width|default:1200 }}" height="{{ img.height|default:960 }}" fetchpriority="high"></div>
+  {% endif %}
+</div>
+{% endwith %}

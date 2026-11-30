@@ -1,0 +1,8 @@
+{% autoescape off %}Hello{% if lead.name %} {{ lead.name }}{% endif %},
+
+Thank you for requesting "{{ magnet.title }}". Download it here:
+
+{{ SITE_URL }}{{ submission.get_download_url }}
+
+The link works for {{ magnet.link_valid_hours }} hours.
+{% endautoescape %}

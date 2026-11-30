@@ -1,0 +1,8 @@
+{% include "frontend/partials/heading.html" %}
+{% if data.items %}
+<ol class="list-unstyled row g-4 process-steps{% if s.layout == 'vertical' %} process-vertical{% endif %} mb-0">
+  {% for it in data.items %}
+  <li class="{% if s.layout == 'vertical' %}col-12{% else %}col-md-6 col-lg{% endif %}"><div class="process-step reveal"><span class="step-num">{{ forloop.counter }}</span><div><h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}</div></div></li>
+  {% endfor %}
+</ol>
+{% endif %}

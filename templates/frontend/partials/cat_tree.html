@@ -1,0 +1,4 @@
+<ul>{% for c in nodes %}
+  <li><a class="cat-link{% if c.get_absolute_url == data.current_path %} active{% endif %}" href="{{ c.get_absolute_url }}"{% if c.get_absolute_url == data.current_path %} aria-current="page"{% endif %}><span>{{ c.name }}</span>{% if s.show_counts %}<span class="count">{{ c.n }}</span>{% endif %}</a>
+  {% if c.nav_children %}{% include "frontend/partials/cat_tree.html" with nodes=c.nav_children %}{% endif %}</li>
+{% endfor %}</ul>

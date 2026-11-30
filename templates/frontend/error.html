@@ -1,0 +1,10 @@
+{% extends "frontend/base.html" %}
+{% block content %}
+<section class="py-7"><div class="container container-narrow text-center">
+  <p class="display-3 fw-bold text-primary mb-2">{{ code }}</p>
+  {% if code == 404 %}<h1 class="h2">Page not found</h1><p class="lead">The page you are looking for does not exist or has moved.</p>
+  {% else %}<h1 class="h2">Something is not right</h1><p class="lead">The request could not be processed.</p>{% endif %}
+  <form action="/search/" method="get" class="d-flex gap-2 my-4 mx-auto" style="max-width:460px" role="search"><label for="q404" class="visually-hidden">Search</label><input id="q404" type="search" name="q" class="form-control" placeholder="Search the site"><button class="btn btn-brand" type="submit">Search</button></form>
+  <a href="/" class="btn btn-outline-brand">Go to homepage</a>
+</div></section>
+{% endblock %}

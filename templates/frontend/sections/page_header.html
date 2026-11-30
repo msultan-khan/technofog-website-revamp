@@ -1,0 +1,12 @@
+{% load site_tags %}
+{% if s.show_breadcrumbs %}{% include "frontend/partials/breadcrumbs.html" with crumbs=data.breadcrumbs %}{% endif %}
+<div class="row align-items-center g-5">
+  <div class="{% if data.image %}col-lg-7{% else %}col-12{% endif %}">
+    {% for slot in data.slots %}
+      {% if slot.key == "title" %}{% htag slot.element slot.value "page-header-title" "page-header-title" %}
+      {% elif slot.key == "subtitle" %}{% htag slot.element slot.value "page-header-subtitle" "page-header-subtitle" %}
+      {% else %}{% htag slot.element slot.value "page-header-description" "page-header-description" %}{% endif %}
+    {% endfor %}
+  </div>
+  {% if data.image %}<div class="col-lg-5"><img src="{{ data.image.url }}" alt="{{ data.image.alt_text }}" class="img-fluid rounded-4 shadow-sm" width="{{ data.image.width|default:800 }}" height="{{ data.image.height|default:600 }}"></div>{% endif %}
+</div>

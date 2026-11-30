@@ -1,0 +1,33 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Roles & Permissions{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">Roles &amp; Permissions</h1><p class="page-subtitle">Each user gets the combined permissions of their roles. Enforced on the server for every request.</p></div>
+  <a href="{% url 'manage:role_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New role</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive">
+<table class="table table-hover">
+  <thead><tr><th>Role</th><th class="d-none d-md-table-cell">Description</th><th class="text-center">Users</th><th class="text-center">Permissions</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for role in roles %}
+    <tr>
+      <td><a class="fw-medium text-decoration-none" href="{% url 'manage:role_edit' role.pk %}">{{ role.name }}</a>{% if role.role_profile.is_system %} <span class="badge bg-primary-subtle text-primary ms-1">System</span>{% endif %}</td>
+      <td class="d-none d-md-table-cell small">{{ role.role_profile.description|default:"" }}</td>
+      <td class="text-center">{{ role.member_count }}</td>
+      <td class="text-center">{{ role.permission_count }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-light" href="{% url 'manage:role_edit' role.pk %}">Edit</a>
+        {% if not role.role_profile.is_system %}
+        <form method="post" action="{% url 'manage:role_delete' role.pk %}" class="d-inline" data-confirm="Delete the role {{ role.name }}? {{ role.member_count }} user(s) will lose its permissions." data-confirm-label="Delete role">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{ role.name }}"><i class="bi bi-trash"></i></button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

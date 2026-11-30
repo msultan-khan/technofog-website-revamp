@@ -1,0 +1,6 @@
+{% if data.image %}
+<figure class="mb-0">
+  <img src="{{ data.image.url }}" alt="{{ data.image.alt_text }}" class="w-100 rounded-4" style="object-fit:cover;{% if s.max_height != '0' %}max-height:{{ s.max_height }}px;{% endif %}" width="{{ data.image.width|default:1200 }}" height="{{ data.image.height|default:700 }}" loading="lazy">
+  {% if s.show_caption and data.image.description %}<figcaption class="small text-muted mt-2">{{ data.image.description }}</figcaption>{% endif %}
+</figure>
+{% endif %}

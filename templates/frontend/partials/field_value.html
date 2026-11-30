@@ -1,0 +1,8 @@
+{% load site_tags %}{% if r.type == "image" and r.asset %}<img src="{{ r.asset.thumb_url }}" alt="{{ r.asset.alt_text }}" class="img-fluid rounded-3" loading="lazy">
+{% elif r.type == "file" and r.asset %}<a href="{{ r.asset.url }}" download><i class="bi bi-download me-1"></i>{{ r.asset.title }}</a>
+{% elif r.type == "url" %}<a href="{{ r.value }}" target="_blank" rel="noopener nofollow">{{ r.value|truncatechars:50 }}</a>
+{% elif r.type == "boolean" %}{% if r.value %}Yes{% else %}No{% endif %}
+{% elif r.type == "key_value" %}<ul class="list-unstyled mb-0">{% for kv in r.value %}<li><strong>{{ kv.label }}</strong> {{ kv.value }}</li>{% endfor %}</ul>
+{% elif r.value|is_list %}{% if r.type == "list" %}<ul class="mb-0">{% for v in r.value %}<li>{{ v }}</li>{% endfor %}</ul>{% else %}{{ r.value|join:", " }}{% endif %}
+{% elif r.type == "textarea" %}{{ r.value|linebreaksbr }}
+{% else %}{{ r.value }}{% endif %}

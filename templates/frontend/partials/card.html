@@ -1,0 +1,22 @@
+{% load site_tags %}{# Content card. Expects: item, s (display settings) #}
+<article class="content-card card-style-{{ s.card_style|default:'standard' }}">
+  {% if s.card_style == "profile" %}
+    {% if item.featured_image %}<img class="profile-img" src="{{ item.featured_image.thumb_url }}" alt="{{ item.featured_image.alt_text|default:item.title }}" loading="lazy" width="120" height="120">
+    {% else %}<div class="profile-img d-grid mx-auto mt-4" style="place-items:center"><span class="avatar-initials" style="width:120px;height:120px;font-size:2rem">{{ item.title|initials }}</span></div>{% endif %}
+  {% elif s.card_style != "compact" and s.card_style != "icon" and s.show_image and item.featured_image %}
+    <img class="card-img" src="{{ item.featured_image.thumb_url }}" alt="{{ item.featured_image.alt_text|default:'' }}" loading="lazy" width="480" height="300">
+  {% endif %}
+  <div class="card-body">
+    {% if s.card_style == "icon" %}<div class="card-icon">{% if item.featured_image and s.show_image %}<img src="{{ item.featured_image.thumb_url }}" alt="" loading="lazy">{% else %}<i class="bi bi-{{ item.data.icon|default:item.content_type.icon }}"></i>{% endif %}</div>{% endif %}
+    {% if s.show_category and item.primary_category %}<div class="card-cat">{{ item.primary_category.name }}</div>{% endif %}
+    <h3 class="card-title"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+    {% if s.card_style == "profile" and item.subtitle %}<p class="text-muted small mb-2">{{ item.subtitle }}</p>{% endif %}
+    {% if s.show_excerpt and item.excerpt %}<p class="card-text">{{ item.excerpt|truncatechars:170 }}</p>{% endif %}
+    {% if item.card_fields %}<dl class="card-fields">{% for f in item.card_fields %}<div><dt>{{ f.label }}:</dt><dd>{{ f.value }}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if s.show_date and item.published_at %}
+      <div class="card-meta"><span><i class="bi bi-calendar3 me-1"></i>{{ item.published_at|date:"M j, Y" }}</span>{% if item.body %}<span><i class="bi bi-clock me-1"></i>{{ item.reading_time }} min read</span>{% endif %}</div>
+    {% elif s.card_style == "icon" or s.card_style == "compact" %}
+      <span class="card-arrow">Learn more <i class="bi bi-arrow-right"></i></span>
+    {% endif %}
+  </div>
+</article>

@@ -1,0 +1,57 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}{{ target }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <span class="avatar avatar-lg">{{ target.initials }}</span>
+    <div>
+      <h1 class="page-title">{{ target }}</h1>
+      <p class="page-subtitle">{{ target.email }}{% if target.profile.job_title %} · {{ target.profile.job_title }}{% endif %}</p>
+    </div>
+  </div>
+  {% if can_manage %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'manage:user_edit' target.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    {% if not is_self %}
+    <a class="btn btn-outline-secondary" href="{% url 'manage:user_set_password' target.pk %}"><i class="bi bi-key me-1"></i>Set password</a>
+    <form method="post" action="{% url 'manage:user_toggle_active' target.pk %}"
+          data-confirm="{% if target.is_active %}Deactivate {{ target.email }}? They will no longer be able to sign in.{% else %}Reactivate {{ target.email }}?{% endif %}"
+          data-confirm-label="{% if target.is_active %}Deactivate{% else %}Activate{% endif %}"
+          {% if not target.is_active %}data-confirm-variant="primary"{% endif %}>
+      {% csrf_token %}
+      <button type="submit" class="btn {% if target.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+        {% if target.is_active %}<i class="bi bi-person-slash me-1"></i>Deactivate{% else %}<i class="bi bi-person-check me-1"></i>Activate{% endif %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block content %}
+{% if not can_manage %}<div class="alert alert-info">This is a Super Administrator account. Only a Super Administrator can change it.</div>{% endif %}
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card h-100"><div class="card-header">Account</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 fw-medium">Status</dt><dd class="col-sm-8">{% if target.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</dd>
+          <dt class="col-sm-4 fw-medium">Phone</dt><dd class="col-sm-8">{{ target.profile.phone|default:"Not set" }}</dd>
+          <dt class="col-sm-4 fw-medium">Joined</dt><dd class="col-sm-8">{{ target.date_joined|date:"M j, Y" }}</dd>
+          <dt class="col-sm-4 fw-medium">Last sign-in</dt><dd class="col-sm-8">{% if target.last_login %}{{ target.last_login|naturaltime }}{% else %}Never{% endif %}</dd>
+          <dt class="col-sm-4 fw-medium">Django admin</dt><dd class="col-sm-8 mb-0">{% if target.is_superuser %}Superuser{% elif target.is_staff %}Staff{% else %}No access{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card h-100"><div class="card-header">Roles and permissions</div>
+      <div class="card-body">
+        {% for g in target.groups.all %}<span class="badge badge-role me-1 mb-1 fs-6 fw-normal">{{ g.name }}</span>{% empty %}<p class="text-muted">No roles assigned. This user cannot open the dashboard.</p>{% endfor %}
+        <p class="small text-muted mt-3 mb-0">{{ permission_count }} effective permission{{ permission_count|pluralize }} across all roles.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

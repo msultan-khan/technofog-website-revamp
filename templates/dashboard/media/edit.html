@@ -1,0 +1,20 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ asset.title }}{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">{{ asset.title }}</h1><p class="page-subtitle">{{ asset.extension|upper }} · {{ asset.size|filesizeformat }}{% if asset.width %} · {{ asset.width }} x {{ asset.height }} px{% endif %} · uploaded {{ asset.created_at|date:"M j, Y" }}{% if asset.uploaded_by %} by {{ asset.uploaded_by }}{% endif %}</p></div>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card"><div class="card-body text-center">
+    {% if asset.is_image %}<img src="{{ asset.url }}" alt="{{ asset.alt_text }}" class="img-fluid rounded">{% else %}<i class="bi bi-file-earmark-text display-1 text-muted"></i>{% endif %}
+    <div class="input-group input-group-sm mt-3"><input class="form-control" value="{{ request.scheme }}://{{ request.get_host }}{{ asset.url }}" readonly aria-label="File URL"><a class="btn btn-outline-secondary" href="{{ asset.url }}" target="_blank" rel="noopener">Open</a></div>
+  </div></div>
+  <div class="card mt-3"><div class="card-header">Used in</div><ul class="list-group list-group-flush small">{% for kind, name in usage %}<li class="list-group-item">{{ kind }}: {{ name }}</li>{% empty %}<li class="list-group-item text-muted">Not referenced by any record (it may still be inside rich text or section settings).</li>{% endfor %}</ul></div>
+  </div>
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "dashboard/partials/form_errors.html" %}
+      {% for field in form %}{% include "dashboard/partials/field.html" %}{% endfor %}
+      <div class="d-flex gap-2"><button class="btn btn-primary">Save</button><a class="btn btn-light" href="{% url 'media_library:list' %}">Back</a></div>
+    </form>
+    {% if perms.media_library.delete_mediaasset %}<hr><form method="post" action="{% url 'media_library:delete' asset.pk %}" data-confirm="Delete this file permanently? Pages that use it will no longer show it." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete file</button></form>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}

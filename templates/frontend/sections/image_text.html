@@ -1,0 +1,8 @@
+<div class="row align-items-center g-5{% if s.image_position == 'left' %} flex-lg-row-reverse{% endif %}">
+  <div class="{% if data.image %}col-lg-6{% else %}col-12{% endif %}">
+    {% include "frontend/partials/heading.html" %}
+    {% if data.html %}<div class="prose">{{ data.html }}</div>{% endif %}
+    {% if s.button_label and s.button_url %}<a href="{{ s.button_url }}" class="btn btn-brand mt-4">{{ s.button_label }}</a>{% endif %}
+  </div>
+  {% if data.image %}<div class="col-lg-6"><img src="{{ data.image.url }}" alt="{{ data.image.alt_text }}" class="img-fluid rounded-4 shadow-sm" loading="lazy" width="{{ data.image.width|default:900 }}" height="{{ data.image.height|default:700 }}"></div>{% endif %}
+</div>

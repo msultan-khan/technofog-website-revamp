@@ -1,0 +1,6 @@
+{% if data.lead_form %}
+<div class="row align-items-center g-4">
+  <div class="{% if in_sidebar %}col-12{% else %}col-lg-6{% endif %}">{% include "frontend/partials/heading.html" with compact=True %}</div>
+  <div class="{% if in_sidebar %}col-12{% else %}col-lg-6{% endif %}">{% include "frontend/partials/lead_form.html" with form=data.form lead_form=data.lead_form %}</div>
+</div>
+{% endif %}

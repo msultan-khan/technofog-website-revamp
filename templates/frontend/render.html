@@ -1,0 +1,26 @@
+{% extends "frontend/base.html" %}
+{% block body_class %}kind-{{ kind }}{% endblock %}
+{% block content %}
+{% if not sections.has_h1 %}<h1 class="visually-hidden">{{ subject.title }}</h1>{% endif %}
+{% if sections.sidebar %}
+  {% for section in sections.main %}{% if section.is_top %}{% include "frontend/partials/section.html" %}{% endif %}{% endfor %}
+  <div class="container py-5">
+    <div class="row g-5">
+      <aside class="col-lg-3 order-2 order-lg-1" aria-label="Sidebar">
+        <div class="sidebar-sticky">
+          {% for section in sections.sidebar %}<div id="{{ section.s.anchor|default:section.id }}" class="mb-4 {{ section.inner_classes }}{% if section.tinted %} rounded-4 p-3{% endif %}">{% include section.template with s=section.s data=section.data sid=section.id in_sidebar=True %}</div>{% endfor %}
+        </div>
+      </aside>
+      <div class="col-lg-9 order-1 order-lg-2">
+        {% for section in sections.main %}{% if not section.is_top %}
+          <div id="{{ section.s.anchor|default:section.id }}" class="mb-5 {{ section.inner_classes }}{% if section.tinted %} rounded-4 p-4 p-lg-5{% endif %}">
+            {% include section.template with s=section.s data=section.data sid=section.id in_column=True %}
+          </div>
+        {% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  {% for section in sections.main %}{% include "frontend/partials/section.html" %}{% endfor %}
+{% endif %}
+{% endblock %}

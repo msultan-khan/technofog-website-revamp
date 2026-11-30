@@ -1,0 +1,14 @@
+{% with item=data.item %}{% if item %}
+<div class="pub-meta">
+  {% if s.show_author and item.author and item.content_type.supports_author %}<span><i class="bi bi-person"></i>{{ item.author.get_full_name|default:item.author.get_short_name }}</span>{% endif %}
+  {% if s.show_published and item.published_at %}<span><i class="bi bi-calendar3"></i>Published <time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:s.date_format }}</time></span>{% endif %}
+  {% if s.show_updated %}<span><i class="bi bi-arrow-repeat"></i>Updated <time datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:s.date_format }}</time></span>{% endif %}
+  {% if s.show_reading_time and item.body %}<span><i class="bi bi-clock"></i>{{ item.reading_time }} min read</span>{% endif %}
+</div>
+{% if s.show_categories and data.categories or s.show_tags and data.tags %}
+<div class="d-flex flex-wrap gap-2 mt-3">
+  {% if s.show_categories %}{% for c in data.categories %}<a class="tag-pill" href="{{ c.get_absolute_url }}"><i class="bi bi-folder2 me-1"></i>{{ c.name }}</a>{% endfor %}{% endif %}
+  {% if s.show_tags %}{% for t in data.tags %}<span class="tag-pill">#{{ t.name }}</span>{% endfor %}{% endif %}
+</div>
+{% endif %}
+{% endif %}{% endwith %}

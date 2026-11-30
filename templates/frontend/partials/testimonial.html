@@ -1,0 +1,9 @@
+{% load site_tags %}<figure class="testimonial-card reveal mb-0">
+  <i class="bi bi-quote quote-icon" aria-hidden="true"></i>
+  <blockquote class="mb-0">{{ it.data.quote|default:it.summary|default:it.excerpt }}</blockquote>
+  <figcaption class="person mt-4">
+    {% if it.featured_image %}<img src="{{ it.featured_image.thumb_url }}" alt="" loading="lazy" width="48" height="48">{% else %}<span class="avatar-initials" aria-hidden="true">{{ it.data.person_name|default:it.title|initials }}</span>{% endif %}
+    <span><span class="person-name d-block">{{ it.data.person_name|default:it.title }}</span>
+    <span class="person-role">{{ it.data.person_title }}{% if it.data.person_title and it.data.company %}, {% endif %}{{ it.data.company }}</span></span>
+  </figcaption>
+</figure>

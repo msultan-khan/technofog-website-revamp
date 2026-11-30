@@ -1,0 +1,36 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Pages{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">Pages</h1><p class="page-subtitle">Standalone pages such as About, Contact and legal pages. Each renders through a template or its own custom sections.</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'pages:homepage' %}"><i class="bi bi-house-gear me-1"></i>Homepage Builder</a>
+  {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New page</a>{% endif %}</div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="card-body border-bottom row g-2 align-items-end"><div class="col-md"><label class="form-label small text-muted" for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" class="form-control"></div>
+    {% for param, label, choices, current in filters %}<div class="col-md-3"><label class="form-label small text-muted" for="f-{{ param }}">{{ label }}</label><select id="f-{{ param }}" class="form-select" name="{{ param }}" data-autosubmit><option value="">All</option>{% for v, l in choices %}<option value="{{ v }}"{% if current == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+    <div class="col-md-auto"><button class="btn btn-outline-primary">Apply</button></div></form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Page</th><th>URL</th><th>Status</th><th class="d-none d-md-table-cell">Layout</th><th class="d-none d-lg-table-cell">Updated</th><th class="text-end"></th></tr></thead>
+    <tbody>{% for row in rows %}{% with p=row.obj %}
+      <tr>
+        <td>{% if p.is_homepage %}<i class="bi bi-house-door text-primary me-1"></i>{% endif %}<a class="fw-medium text-decoration-none" href="{% url 'pages:edit' p.pk %}">{{ p.title }}</a>{% if p.show_in_nav %} <span class="badge bg-primary-subtle text-primary">In menus</span>{% endif %}</td>
+        <td class="small"><a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">{{ p.get_absolute_url }}</a></td>
+        <td><span class="badge text-bg-{% if p.status == 'published' %}success{% elif p.status == 'pending' %}warning{% else %}secondary{% endif %}">{{ p.get_status_display }}</span></td>
+        <td class="d-none d-md-table-cell small">{% if p.use_custom_sections or p.is_homepage %}Custom sections{% if p.has_unpublished_changes %} <span class="badge text-bg-warning">Draft changes</span>{% endif %}{% else %}{{ p.template|default:"Default" }}{% endif %}</td>
+        <td class="d-none d-lg-table-cell small">{{ p.updated_at|naturaltime }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-light" href="{% url 'pages:preview' p.pk %}" target="_blank" rel="noopener" title="Preview"><i class="bi bi-eye"></i><span class="visually-hidden">Preview</span></a>
+          {% if p.use_custom_sections or p.is_homepage %}<a class="btn btn-sm btn-light" href="{% url 'pages:builder' p.pk %}" title="Sections"><i class="bi bi-layout-wtf"></i><span class="visually-hidden">Sections</span></a>{% endif %}
+          <a class="btn btn-sm btn-light" href="{% url 'pages:edit' p.pk %}">Edit</a>
+          {% if not p.is_homepage and perms.pages.delete_dynamicpage %}<form method="post" action="{% url 'pages:delete' p.pk %}" class="d-inline" data-confirm="Delete the page '{{ p.title }}'?" data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
+        </td>
+      </tr>
+    {% endwith %}{% empty %}<tr><td colspan="6"><div class="empty-state">No pages.</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

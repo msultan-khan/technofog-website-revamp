@@ -1,0 +1,38 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{% if page.pk %}{{ page.title }}{% else %}New page{% endif %}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div><h1 class="page-title">{% if page.pk %}{{ page.title }}{% else %}New page{% endif %}</h1>
+    {% if page.pk %}<p class="page-subtitle"><span class="badge text-bg-{% if page.status == 'published' %}success{% else %}secondary{% endif %}">{{ page.get_status_display }}</span> <a class="ms-2" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener">{{ page.get_absolute_url }}</a></p>{% endif %}</div>
+  {% if page.pk %}<div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'pages:preview' page.pk %}" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i>Preview</a>
+    {% if page.use_custom_sections or page.is_homepage %}<a class="btn btn-primary" href="{% url 'pages:builder' page.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit sections</a>
+    {% elif page.template and perms.core.manage_templates %}<a class="btn btn-outline-primary" href="{% url 'templates_manager:builder' page.template.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit template</a>{% endif %}
+    <a class="btn btn-light" href="{% url 'pages:revisions' page.pk %}"><i class="bi bi-clock-history"></i><span class="visually-hidden">Revisions</span></a>
+  </div>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+{% if read_only %}<div class="alert alert-info"><i class="bi bi-lock me-1"></i>This page is live. Only a user with publishing rights can change it.</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">{% for label, fields in main_sets %}
+      <div class="card mb-3"><div class="card-header">{{ label }}</div><div class="card-body"><div class="row">
+        {% for field in fields %}<div class="{% if field.name == 'slug' or field.name == 'parent' or field.widget_type == 'select' and field.name != 'og_image' %}col-md-6{% else %}col-12{% endif %}">{% include "dashboard/partials/field.html" %}</div>{% endfor %}
+      </div></div></div>{% endfor %}
+    </div>
+    <div class="col-12 col-xl-4">{% for label, fields in side_sets %}
+      <div class="card mb-3"><div class="card-header">{{ label }}</div><div class="card-body">{% for field in fields %}{% include "dashboard/partials/field.html" %}{% endfor %}
+      <p class="form-text mb-0">"Main content" shows wherever the template has a Main content section.</p></div></div>{% endfor %}
+    </div>
+  </div>
+  {% if not read_only %}<div class="d-flex flex-wrap gap-2 sticky-actions">
+    <button type="submit" name="action" value="save" class="btn btn-primary">Save</button>
+    {% if can_publish %}{% if page.status != "published" %}<button type="submit" name="action" value="publish" class="btn btn-success"><i class="bi bi-send me-1"></i>Publish</button>{% endif %}
+    {% else %}<button type="submit" name="action" value="submit" class="btn btn-warning">Submit for review</button>{% endif %}
+    <a href="{% url 'pages:list' %}" class="btn btn-light">Back to pages</a>
+  </div>{% endif %}
+</form>
+{% endblock %}

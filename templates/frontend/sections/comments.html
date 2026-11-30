@@ -1,0 +1,36 @@
+{% load site_tags %}{% if data.enabled or data.comments %}
+<div id="comments">
+  {% include "frontend/partials/heading.html" with compact=True %}
+  <p class="text-muted small">{{ data.count }} comment{{ data.count|pluralize }}</p>
+  <div class="comment-list" data-comment-list>
+    {% for c in data.comments %}
+    <article class="comment" id="comment-{{ c.pk }}">
+      <div class="comment-head"><span class="avatar-initials" aria-hidden="true">{{ c.name|initials }}</span><div><span class="fw-semibold text-dark">{{ c.name }}</span>{% if c.is_staff_reply %} <span class="staff-badge">Team</span>{% endif %}<div class="small text-muted"><time datetime="{{ c.created_at|date:'c' }}">{{ c.created_at|date:"M j, Y" }}</time></div></div></div>
+      <div>{{ c.body|linebreaksbr }}</div>
+      {% if data.form %}<button type="button" class="btn btn-link btn-sm px-0" data-reply-to="{{ c.pk }}" data-reply-name="{{ c.name }}">Reply</button>{% endif %}
+      {% if c.approved_replies %}<div class="comment-replies">{% for r in c.approved_replies %}
+        <article class="comment" id="comment-{{ r.pk }}"><div class="comment-head"><span class="avatar-initials" aria-hidden="true">{{ r.name|initials }}</span><div><span class="fw-semibold text-dark">{{ r.name }}</span>{% if r.is_staff_reply %} <span class="staff-badge">Team</span>{% endif %}<div class="small text-muted">{{ r.created_at|date:"M j, Y" }}</div></div></div><div>{{ r.body|linebreaksbr }}</div></article>
+      {% endfor %}</div>{% endif %}
+    </article>
+    {% empty %}<p class="text-muted" data-no-comments>No comments yet.{% if data.form %} Start the conversation.{% endif %}</p>{% endfor %}
+  </div>
+  {% if data.form %}
+  <div class="mt-4 pt-4 border-top">
+    <h3 class="h5 mb-3" data-comment-form-title>Leave a comment</h3>
+    <form method="post" action="{% url 'comment_post' data.item.pk %}" data-ajax-form data-comment-form novalidate>
+      {% csrf_token %}{{ data.form.ts }}{{ data.form.parent }}
+      <div class="hp-field" aria-hidden="true"><label for="{{ data.form.website.id_for_label }}">Leave this field empty</label>{{ data.form.website }}</div>
+      <div class="form-alert alert alert-danger d-none" role="alert"></div>
+      <div class="alert alert-light border d-none py-2 small" data-replying>Replying to <strong data-replying-name></strong>. <button type="button" class="btn btn-link btn-sm p-0" data-cancel-reply>Cancel</button></div>
+      <div class="row g-3">
+        <div class="col-md-6" data-field="name"><label class="form-label" for="{{ data.form.name.id_for_label }}">Name <span class="text-danger">*</span></label>{{ data.form.name }}<div class="invalid-feedback d-block" data-error-for="name"></div></div>
+        <div class="col-md-6" data-field="email"><label class="form-label" for="{{ data.form.email.id_for_label }}">Email <span class="text-danger">*</span></label>{{ data.form.email }}<div class="form-text">Never published.</div><div class="invalid-feedback d-block" data-error-for="email"></div></div>
+        <div class="col-12" data-field="body"><label class="form-label" for="{{ data.form.body.id_for_label }}">Comment <span class="text-danger">*</span></label>{{ data.form.body }}<div class="invalid-feedback d-block" data-error-for="body"></div></div>
+        <div class="col-12 d-flex flex-wrap align-items-center gap-3"><button type="submit" class="btn btn-brand">Post comment</button>{% if data.require_approval %}<span class="small text-muted">Comments appear after review.</span>{% endif %}</div>
+      </div>
+      <div class="form-success d-none mt-3" role="status" tabindex="-1"></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endif %}

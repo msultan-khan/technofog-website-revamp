@@ -1,0 +1,36 @@
+{% extends "base_dashboard.html" %}
+{% load site_tags %}
+{% block title %}Comments{% endblock %}
+{% block page_header %}
+<div class="mb-3"><h1 class="page-title">Comments</h1><p class="page-subtitle">Visitor comments on blog posts. {% if site.comments_require_approval %}New comments wait here for approval.{% else %}New comments publish immediately (change this in Website Settings).{% endif %}</p></div>
+<ul class="nav nav-pills small mb-3 gap-1">
+  <li class="nav-item"><a class="nav-link py-1{% if not request.GET.status %} active{% endif %}" href="?">All</a></li>
+  {% for v, l in filters.0.2 %}<li class="nav-item"><a class="nav-link py-1{% if request.GET.status == v %} active{% endif %}" href="?status={{ v }}">{{ l }} <span class="badge text-bg-light">{{ counts|get:v|default:0 }}</span></a></li>{% endfor %}
+</ul>
+{% endblock %}
+{% block content %}
+<form method="get" class="mb-3 d-flex gap-2" role="search"><input type="hidden" name="status" value="{{ request.GET.status }}"><input type="search" name="q" value="{{ q }}" class="form-control" style="max-width:360px" placeholder="Search name, email, text or post" aria-label="Search comments"><button class="btn btn-outline-primary">Search</button></form>
+{% for row in rows %}{% with c=row.obj %}
+<div class="card mb-3"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+    <div><span class="fw-semibold text-dark">{{ c.name }}</span> <span class="small text-muted">&lt;{{ c.email }}&gt;</span> {% if c.is_staff_reply %}<span class="badge bg-primary-subtle text-primary">Team reply</span>{% endif %}
+      <div class="small text-muted">on <a href="{{ c.item.get_absolute_url }}#comment-{{ c.pk }}" target="_blank" rel="noopener">{{ c.item.title }}</a>{% if c.parent %} (reply to {{ c.parent.name }}){% endif %} · {{ c.created_at|date:"M j, Y H:i" }}</div></div>
+    <span class="badge text-bg-{{ status_badges|get:c.status }} align-self-start">{{ c.get_status_display }}</span>
+  </div>
+  <p class="mb-3">{{ c.body|linebreaksbr }}</p>
+  <div class="d-flex flex-wrap gap-2">
+    {% if c.status != "approved" %}<form method="post" action="{% url 'cms:comment_action' c.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="approved" class="btn btn-sm btn-success">Approve</button></form>{% endif %}
+    {% if c.status != "rejected" %}<form method="post" action="{% url 'cms:comment_action' c.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="rejected" class="btn btn-sm btn-outline-secondary">Reject</button></form>{% endif %}
+    {% if c.status != "spam" %}<form method="post" action="{% url 'cms:comment_action' c.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="spam" class="btn btn-sm btn-outline-warning">Spam</button></form>{% endif %}
+    <form method="post" action="{% url 'cms:comment_action' c.pk %}" data-confirm="Delete this comment permanently?" data-confirm-label="Delete">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button name="action" value="delete" class="btn btn-sm btn-outline-danger">Delete</button></form>
+    {% if not c.is_staff_reply %}<button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#reply-{{ c.pk }}">Reply</button>{% endif %}
+  </div>
+  <div class="collapse mt-3" id="reply-{{ c.pk }}">
+    <form method="post" action="{% url 'cms:comment_action' c.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="reply">
+      <label class="form-label small" for="rb-{{ c.pk }}">Public reply as {{ request.user.get_full_name|default:request.user.email }}</label><textarea id="rb-{{ c.pk }}" name="body" class="form-control" rows="3" required maxlength="3000"></textarea>
+      <button class="btn btn-primary btn-sm mt-2">Publish reply</button></form>
+  </div>
+</div></div>
+{% endwith %}{% empty %}<div class="card"><div class="empty-state"><i class="bi bi-chat-left-text d-block mb-2"></i>No comments here.</div></div>{% endfor %}
+{% include "dashboard/partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% include "frontend/partials/heading.html" %}
+{% if data.items %}
+<div class="row g-4 justify-content-center">{% for it in data.items %}
+  <div class="col-6 col-md-3"><div class="stat-value">{{ it.value }}</div><div class="stat-label">{{ it.label }}</div></div>
+{% endfor %}</div>
+{% endif %}

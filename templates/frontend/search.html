@@ -1,0 +1,23 @@
+{% extends "frontend/base.html" %}
+{% block content %}
+<section class="section-light py-5">
+  <div class="container container-narrow">
+    {% include "frontend/partials/breadcrumbs.html" with crumbs=breadcrumbs %}
+    <h1 class="page-header-title">Search</h1>
+    <form method="get" action="{% url 'search' %}" role="search" class="d-flex gap-2 mt-3">
+      <label for="q" class="visually-hidden">Search the website</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Search articles, services, projects..." minlength="2" required>
+      <button class="btn btn-brand px-4" type="submit"><i class="bi bi-search"></i><span class="visually-hidden">Search</span></button>
+    </form>
+  </div>
+</section>
+<section class="py-5"><div class="container container-narrow">
+  {% if q %}
+    <p class="text-muted">{{ total }} result{{ total|pluralize }} for <strong>{{ q }}</strong></p>
+    {% for r in page_obj %}
+      <article class="py-3 border-bottom"><div class="small text-primary fw-semibold text-uppercase" style="letter-spacing:.06em">{{ r.type }}</div><h2 class="h5 mb-1"><a href="{{ r.url }}" class="text-decoration-none">{{ r.title }}</a></h2>{% if r.excerpt %}<p class="mb-0 text-muted">{{ r.excerpt|truncatechars:200 }}</p>{% endif %}</article>
+    {% empty %}<div class="empty-note">No results. Try a different word, or <a href="/contact/">ask us directly</a>.</div>{% endfor %}
+    {% include "frontend/partials/pagination.html" %}
+  {% endif %}
+</div></section>
+{% endblock %}

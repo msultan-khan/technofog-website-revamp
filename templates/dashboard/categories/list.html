@@ -1,0 +1,27 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">{{ title }}</h1><p class="page-subtitle">Categories with subcategories show as cards on {{ ctype.get_absolute_url }}; others list their records directly. Visibility in menus is controlled per category.</p></div>
+  {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New category</a>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive"><table class="table table-hover">
+  <thead><tr><th>Category</th><th class="d-none d-md-table-cell">URL</th><th class="text-center">Records</th><th class="text-center">Position</th><th>In menus</th><th>Active</th><th class="text-end"></th></tr></thead>
+  <tbody>{% for row in rows %}{% with c=row.obj %}
+    <tr>
+      <td><span style="padding-left:{{ c.depth }}.5rem">{% if c.depth %}<i class="bi bi-arrow-return-right text-muted me-1"></i>{% endif %}{% if c.icon %}<i class="bi bi-{{ c.icon }} text-primary me-1"></i>{% endif %}<a class="fw-medium text-decoration-none" href="{% url 'categories:edit' ctype.slug c.pk %}">{{ c.name }}</a></span></td>
+      <td class="d-none d-md-table-cell small"><a href="{{ c.get_absolute_url }}" target="_blank" rel="noopener">{{ c.get_absolute_url }}</a></td>
+      <td class="text-center">{{ c.n }}</td><td class="text-center">{{ c.position }}</td>
+      <td>{% if c.show_in_nav %}<i class="bi bi-check-lg text-success"></i>{% else %}<i class="bi bi-dash text-muted"></i>{% endif %}</td>
+      <td>{% if c.is_active %}<i class="bi bi-check-lg text-success"></i>{% else %}<span class="badge text-bg-secondary">Hidden</span>{% endif %}</td>
+      <td class="text-end text-nowrap">
+        {% if ctype.supports_subcategories and perms.categories.add_category %}<a class="btn btn-sm btn-light" href="{% url 'categories:create' ctype.slug %}?parent={{ c.pk }}" title="Add subcategory"><i class="bi bi-plus"></i><span class="visually-hidden">Add subcategory</span></a>{% endif %}
+        <a class="btn btn-sm btn-light" href="{% url 'categories:edit' ctype.slug c.pk %}">Edit</a>
+        {% if perms.categories.delete_category %}<form method="post" action="{% url 'categories:delete' ctype.slug c.pk %}" class="d-inline" data-confirm="Delete '{{ c.name }}' and all its subcategories? Records are kept but lose this category." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
+      </td>
+    </tr>
+  {% endwith %}{% empty %}<tr><td colspan="7"><div class="empty-state">No categories yet.</div></td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

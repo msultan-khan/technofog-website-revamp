@@ -1,0 +1,13 @@
+{% if data.items %}
+{% include "frontend/partials/heading.html" %}
+<div class="accordion faq" id="faq-{{ sid }}">
+  {% for f in data.items %}
+  <div class="accordion-item">
+    <h3 class="accordion-header"><button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ sid }}-{{ forloop.counter }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">{{ f.question }}</button></h3>
+    <div id="faq-{{ sid }}-{{ forloop.counter }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}">
+      <div class="accordion-body">{% if f.html %}<div class="prose">{{ f.answer }}</div>{% else %}{{ f.answer|linebreaksbr }}{% endif %}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

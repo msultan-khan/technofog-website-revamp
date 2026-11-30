@@ -1,0 +1,51 @@
+{% extends "base_dashboard.html" %}
+{% load humanize site_tags %}
+{% block title %}{{ ctype.plural_name }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="page-title"><i class="bi bi-{{ ctype.icon }} me-2 text-primary"></i>{{ ctype.plural_name }}</h1>
+    <p class="page-subtitle">{% if ctype.is_public %}Published records appear at <a href="{{ ctype.get_absolute_url }}" target="_blank" rel="noopener">{{ ctype.get_absolute_url }}</a>{% else %}Used inside other pages (no public URL).{% endif %}</p></div>
+  <div class="d-flex gap-2">
+    {% if perms.categories.view_category and ctype.supports_categories %}<a class="btn btn-outline-secondary" href="{% url 'categories:list' ctype.slug %}"><i class="bi bi-diagram-3 me-1"></i>Categories</a>{% endif %}
+    {% if create_url %}<a href="{% url 'cms:item_create' ctype.slug %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ create_label }}</a>{% endif %}
+  </div>
+</div>
+<ul class="nav nav-pills small mb-3 gap-1">
+  <li class="nav-item"><a class="nav-link py-1{% if not request.GET.status %} active{% endif %}" href="?">All</a></li>
+  {% for key, badge in status_badges.items %}{% if key in "draft pending published archived" %}<li class="nav-item"><a class="nav-link py-1{% if request.GET.status == key %} active{% endif %}" href="?status={{ key }}">{{ key|capfirst }} <span class="badge text-bg-light">{% for k, v in counts.items %}{% if k == key %}{{ v }}{% endif %}{% endfor %}</span></a></li>{% endif %}{% endfor %}
+</ul>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="card-body border-bottom row g-2 align-items-end" role="search">
+    <div class="col-12 col-md"><label class="form-label small text-muted" for="q">Search</label><input type="search" class="form-control" id="q" name="q" value="{{ q }}" placeholder="Title, slug or description"></div>
+    {% for param, label, choices, current in filters %}<div class="col-6 col-md-2"><label class="form-label small text-muted" for="f-{{ param }}">{{ label }}</label><select class="form-select" id="f-{{ param }}" name="{{ param }}" data-autosubmit><option value="">All</option>{% for v, l in choices %}<option value="{{ v }}"{% if current == v|stringformat:"s" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+    <div class="col-6 col-md-2"><label class="form-label small text-muted" for="sort">Sort</label><select class="form-select" id="sort" name="sort" data-autosubmit>
+      <option value="-updated"{% if current_sort == "-updated" %} selected{% endif %}>Recently updated</option><option value="title"{% if current_sort == "title" %} selected{% endif %}>Title A-Z</option><option value="-published"{% if current_sort == "-published" %} selected{% endif %}>Newest published</option><option value="position"{% if current_sort == "position" %} selected{% endif %}>Manual position</option>
+    </select></div>
+    <div class="col-12 col-md-auto"><button class="btn btn-outline-primary" type="submit">Apply</button></div>
+  </form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Title</th><th>Status</th><th class="d-none d-lg-table-cell">Categories</th><th class="d-none d-md-table-cell">Author</th><th class="d-none d-md-table-cell">Updated</th><th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with o=row.obj %}
+      <tr>
+        <td><a href="{{ row.edit_url }}" class="fw-medium text-decoration-none">{{ o.title }}</a>{% if o.is_featured %} <i class="bi bi-star-fill text-warning small" title="Featured"></i>{% endif %}<div class="small text-muted">/{{ ctype.slug }}/{{ o.slug }}/</div></td>
+        <td><span class="badge text-bg-{{ status_badges|get:o.status|default:'secondary' }}">{{ o.get_status_display }}</span>{% if o.status == "published" and o.published_at and o.published_at > now %}<div class="small text-muted">Scheduled</div>{% endif %}</td>
+        <td class="d-none d-lg-table-cell small">{% for c in o.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="d-none d-md-table-cell small">{{ o.author|default:"" }}{% if o.assigned_editor %}<div class="text-muted">Editor: {{ o.assigned_editor }}</div>{% endif %}</td>
+        <td class="d-none d-md-table-cell small">{{ o.updated_at|naturaltime }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-light" href="{% url 'cms:item_preview' ctype.slug o.pk %}" target="_blank" rel="noopener" title="Preview"><i class="bi bi-eye"></i><span class="visually-hidden">Preview</span></a>
+          <a class="btn btn-sm btn-light" href="{{ row.edit_url }}">{% if row.can_edit %}Edit{% else %}View{% endif %}</a>
+          {% if row.delete_url %}<form method="post" action="{{ row.delete_url }}" class="d-inline" data-confirm="Delete '{{ o.title }}'? This cannot be undone." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
+        </td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-{{ ctype.icon }} d-block mb-2"></i>No {{ ctype.plural_name|lower }} match.{% if create_url %} <a href="{% url 'cms:item_create' ctype.slug %}">Create the first one</a>.{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

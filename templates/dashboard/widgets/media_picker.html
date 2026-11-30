@@ -1,0 +1,11 @@
+<div class="media-picker d-flex align-items-center gap-3" data-media-picker data-kind="{{ widget.kind }}">
+  <input type="hidden" name="{{ widget.name }}" value="{{ widget.value_str }}" id="{{ widget.attrs.id }}" data-media-value>
+  <div class="media-picker-preview" data-media-preview>
+    {% if widget.asset %}{% if widget.asset.is_image %}<img src="{{ widget.asset.thumb_url }}" alt="">{% else %}<i class="bi bi-file-earmark-text fs-3 text-muted"></i>{% endif %}{% else %}<i class="bi bi-image fs-3 text-muted"></i>{% endif %}
+  </div>
+  <div class="small">
+    <div class="fw-medium text-dark mb-1" data-media-name>{% if widget.asset %}{{ widget.asset.title }}{% else %}None selected{% endif %}</div>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-media-choose{% if widget.attrs.disabled %} disabled{% endif %}>Choose</button>
+    <button type="button" class="btn btn-sm btn-light{% if not widget.asset %} d-none{% endif %}" data-media-clear{% if widget.attrs.disabled %} disabled{% endif %}>Remove</button>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+<div class="richtext-wrap" data-richtext-wrap>
+  <div class="richtext-editor" data-richtext-editor data-toolbar="{{ widget.toolbar }}"></div>
+  <textarea name="{{ widget.name }}" class="d-none" data-richtext-input{% for name, value in widget.attrs.items %}{% if name != "class" and value is not False %} {{ name }}{% if value is not True %}="{{ value|stringformat:'s' }}"{% endif %}{% endif %}{% endfor %}>{% if widget.value %}{{ widget.value }}{% endif %}</textarea>
+</div>

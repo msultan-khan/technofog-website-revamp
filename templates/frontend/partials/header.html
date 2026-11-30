@@ -1,0 +1,35 @@
+<header class="site-header" id="siteHeader">
+  <nav class="navbar navbar-expand-lg" aria-label="Main">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" width="{{ site.logo.width|default:160 }}" height="{{ site.logo.height|default:40 }}">
+        {% else %}<span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span>{{ site.site_name }}{% endif %}
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          {% for node in menus.header %}
+            {% if node.children %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle{% if node.href and node.href != '/' and node.href in request.path %} active{% endif %}" href="{{ node.href|default:'#' }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if node.icon %}<i class="bi bi-{{ node.icon }} me-1"></i>{% endif %}{{ node.label }}</a>
+              <ul class="dropdown-menu">
+                {% if node.href %}<li><a class="dropdown-item fw-semibold" href="{{ node.href }}">All {{ node.label|lower }}</a></li><li><hr class="dropdown-divider"></li>{% endif %}
+                {% for child in node.children %}<li><a class="dropdown-item" href="{{ child.href }}"{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{% if child.icon %}<i class="bi bi-{{ child.icon }} me-2 text-primary"></i>{% endif %}{{ child.label }}</a></li>{% endfor %}
+              </ul>
+            </li>
+            {% elif node.is_button %}
+            <li class="nav-item ms-lg-2"><a class="btn btn-outline-brand btn-sm px-3" href="{{ node.href }}"{% if node.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ node.label }}</a></li>
+            {% else %}
+            <li class="nav-item"><a class="nav-link{% if request.path == node.href %} active{% endif %}" href="{{ node.href }}"{% if request.path == node.href %} aria-current="page"{% endif %}{% if node.new_tab %} target="_blank" rel="noopener"{% endif %}>{% if node.icon %}<i class="bi bi-{{ node.icon }} me-1"></i>{% endif %}{{ node.label }}</a></li>
+            {% endif %}
+          {% endfor %}
+          {% if site.header_cta_label and site.header_cta_url %}
+          <li class="nav-item ms-lg-3 mt-2 mt-lg-0"><a class="btn btn-brand" href="{{ site.header_cta_url }}">{{ site.header_cta_label }}</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

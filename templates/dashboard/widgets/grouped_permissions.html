@@ -1,0 +1,28 @@
+<div class="mb-3">
+  <input type="search" id="permFilter" class="form-control" placeholder="Filter permissions" aria-label="Filter permissions">
+</div>
+<div class="row g-3">
+  {% for group in permission_groups %}
+  <div class="col-12 col-xl-6">
+    <div class="perm-group h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="mb-0">{{ group.label }}</h3>
+        {% if not disabled %}
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn btn-link btn-sm p-0 me-2" data-perm-toggle="all">All</button>
+          <button type="button" class="btn btn-link btn-sm p-0" data-perm-toggle="none">None</button>
+        </div>
+        {% endif %}
+      </div>
+      {% for perm in group.perms %}
+      <div class="form-check perm-item">
+        <input class="form-check-input" type="checkbox" name="{{ field_name }}" value="{{ perm.value }}" id="perm_{{ perm.value }}"{% if perm.checked %} checked{% endif %}{% if disabled %} disabled{% endif %}>
+        <label class="form-check-label small" for="perm_{{ perm.value }}">{{ perm.label }} <code class="text-muted ms-1">{{ perm.codename }}</code></label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><p class="text-muted mb-0">No permissions available to grant.</p></div>
+  {% endfor %}
+</div>

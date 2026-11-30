@@ -1,0 +1,12 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Revisions{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">Revisions: {{ item.title }}</h1><p class="page-subtitle">Every save is recorded. Restoring loads the content back; it does not change the publishing status.</p></div>{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive"><table class="table">
+  <thead><tr><th>Saved</th><th>By</th><th>Note</th><th>Title at the time</th><th class="text-end"></th></tr></thead>
+  <tbody>{% for r in revisions %}<tr>
+    <td class="text-nowrap">{{ r.created_at|date:"M j, Y H:i" }}</td><td>{{ r.created_by|default:"System" }}</td><td class="small">{{ r.note }}</td><td class="small">{{ r.snapshot.title }}</td>
+    <td class="text-end">{% if not forloop.first %}<form method="post" action="{% url 'cms:item_restore' item.content_type.slug item.pk r.pk %}" data-confirm="Restore this revision? Current unsaved edits are not affected; the current version stays in the history." data-confirm-label="Restore" data-confirm-variant="primary">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Restore</button></form>{% else %}<span class="badge text-bg-light">Current</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="5" class="text-muted">No revisions yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

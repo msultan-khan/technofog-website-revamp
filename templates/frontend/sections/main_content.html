@@ -1,0 +1,4 @@
+{% if data.toc %}
+<nav class="toc" aria-label="Table of contents"><h2>On this page</h2><ol>{% for t in data.toc %}<li class="toc-{{ t.level }}"><a href="#{{ t.anchor }}">{{ t.text }}</a></li>{% endfor %}</ol></nav>
+{% endif %}
+<div class="prose">{{ data.html }}</div>

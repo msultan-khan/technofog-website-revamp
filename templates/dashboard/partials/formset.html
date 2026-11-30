@@ -1,0 +1,8 @@
+{# Inline formset with an "Add row" button that clones the empty form. Expects: formset, add_label #}
+{{ formset.management_form }}
+{% for e in formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+<div data-formset data-prefix="{{ formset.prefix }}">
+  <div data-formset-rows>{% for f in formset %}{% include "dashboard/partials/formset_row.html" %}{% endfor %}</div>
+  <template data-formset-empty>{% with f=formset.empty_form %}{% include "dashboard/partials/formset_row.html" %}{% endwith %}</template>
+  <button type="button" class="btn btn-outline-primary btn-sm" data-formset-add><i class="bi bi-plus-lg me-1"></i>{{ add_label|default:"Add row" }}</button>
+</div>

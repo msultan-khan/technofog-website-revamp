@@ -1,0 +1,7 @@
+{% load site_tags %}{% if s.heading or s.subtitle or s.description %}
+<div class="section-heading{% if compact %} mb-4{% endif %}">
+  {% if s.subtitle %}<span class="eyebrow">{{ s.subtitle }}</span>{% endif %}
+  {% htag s.heading_element s.heading "section-title" "h2 section-title" %}
+  {% if s.description %}<p class="section-description">{{ s.description }}</p>{% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,43 @@
+{% load site_tags %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">{% if site.logo_dark %}<img src="{{ site.logo_dark.url }}" alt="{{ site.site_name }}">{% else %}<span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span>{{ site.site_name }}{% endif %}</div>
+        {% if site.footer_about %}<p>{{ site.footer_about }}</p>{% elif site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
+        <div class="social mt-3">
+          {% if site.linkedin_url %}<a href="{{ site.linkedin_url }}" aria-label="LinkedIn" target="_blank" rel="noopener"><i class="bi bi-linkedin"></i></a>{% endif %}
+          {% if site.x_url %}<a href="{{ site.x_url }}" aria-label="X" target="_blank" rel="noopener"><i class="bi bi-twitter-x"></i></a>{% endif %}
+          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if site.youtube_url %}<a href="{{ site.youtube_url }}" aria-label="YouTube" target="_blank" rel="noopener"><i class="bi bi-youtube"></i></a>{% endif %}
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>{% endif %}
+        </div>
+      </div>
+      {% for node in menus.footer %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <h2>{{ node.label }}</h2>
+        <ul>
+          {% for child in node.children %}<li><a href="{{ child.href }}"{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ child.label }}</a></li>
+          {% empty %}{% if node.href %}<li><a href="{{ node.href }}">{{ node.label }}</a></li>{% endif %}{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+      {% if site.contact_email or site.contact_phone or site.address %}
+      <div class="col-md-4 col-lg-2">
+        <h2>Contact</h2>
+        <ul>
+          {% if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
+          {% if site.contact_phone %}<li><a href="tel:{{ site.contact_phone|cut:' ' }}">{{ site.contact_phone }}</a></li>{% endif %}
+          {% if site.address %}<li>{{ site.address|linebreaksbr }}</li>{% endif %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-3">
+      <span>{% if site.copyright_text %}{{ site.copyright_text }}{% else %}&copy; {% now "Y" %} {{ site.site_name }}. All rights reserved.{% endif %}</span>
+      <ul class="d-flex flex-wrap gap-3 mb-0">
+        {% for node in menus.footer_secondary %}<li class="mb-0"><a href="{{ node.href }}">{{ node.label }}</a></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</footer>

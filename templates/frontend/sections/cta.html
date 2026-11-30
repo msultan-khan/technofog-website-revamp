@@ -1,0 +1,12 @@
+{% load site_tags %}
+<div class="{% if s.style == 'card' %}cta-card{% endif %}{% if s.align == 'center' %} text-center{% endif %}">
+  <div class="{% if not in_sidebar %}mx-auto{% endif %}" style="max-width:760px">
+    {% if s.subtitle %}<span class="eyebrow">{{ s.subtitle }}</span>{% endif %}
+    {% htag s.heading_element s.heading "h2 mb-3" "h2 mb-3" %}
+    {% if s.description %}<p class="lead mb-4">{{ s.description }}</p>{% endif %}
+    <div class="d-flex flex-wrap gap-3{% if s.align == 'center' %} justify-content-center{% endif %}">
+      {% if s.primary_label and s.primary_url %}<a href="{{ s.primary_url }}" class="btn {% if s.background == 'primary' or s.background == 'dark' or s.style == 'card' %}btn-accent{% else %}btn-brand{% endif %} btn-lg">{{ s.primary_label }}</a>{% endif %}
+      {% if s.secondary_label and s.secondary_url %}<a href="{{ s.secondary_url }}" class="btn {% if s.background == 'primary' or s.background == 'dark' or s.style == 'card' %}btn-ghost-light{% else %}btn-outline-brand{% endif %} btn-lg">{{ s.secondary_label }}</a>{% endif %}
+    </div>
+  </div>
+</div>

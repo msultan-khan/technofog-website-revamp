@@ -1,0 +1,36 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Template Builder{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">Template Builder</h1><p class="page-subtitle">{{ subtitle }}</p></div>
+  <a href="{% url 'templates_manager:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New template</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="card-body border-bottom row g-2 align-items-end">
+    <div class="col-md"><label class="form-label small text-muted" for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" class="form-control"></div>
+    {% for param, label, choices, current in filters %}<div class="col-md-3"><label class="form-label small text-muted" for="f-{{ param }}">{{ label }}</label><select class="form-select" id="f-{{ param }}" name="{{ param }}" data-autosubmit><option value="">All</option>{% for v, l in choices %}<option value="{{ v }}"{% if current == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+    <div class="col-md-auto"><button class="btn btn-outline-primary">Apply</button></div>
+  </form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>Template</th><th>Kind</th><th class="d-none d-md-table-cell">Content type</th><th class="text-center">Version</th><th>Status</th><th class="d-none d-lg-table-cell">Published</th><th class="text-end"></th></tr></thead>
+    <tbody>{% for row in rows %}{% with t=row.obj %}
+      <tr>
+        <td><a class="fw-medium text-decoration-none" href="{% url 'templates_manager:builder' t.pk %}">{{ t.name }}</a>{% if t.is_default %} <span class="badge bg-primary-subtle text-primary">Default</span>{% endif %}{% if t.description %}<div class="small text-muted">{{ t.description }}</div>{% endif %}</td>
+        <td class="small">{{ t.get_kind_display }}</td><td class="d-none d-md-table-cell small">{{ t.content_type|default:"Any" }}</td>
+        <td class="text-center">v{{ t.config_version }}</td>
+        <td>{% if t.has_unpublished_changes %}<span class="badge text-bg-warning">Unpublished changes</span>{% elif t.config_version %}<span class="badge text-bg-success">Published</span>{% else %}<span class="badge text-bg-secondary">Draft</span>{% endif %}</td>
+        <td class="d-none d-lg-table-cell small">{% if t.config_published_at %}{{ t.config_published_at|date:"M j, Y H:i" }}{% if t.config_published_by %}<div class="text-muted">{{ t.config_published_by }}</div>{% endif %}{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-primary" href="{% url 'templates_manager:builder' t.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit sections</a>
+          <a class="btn btn-sm btn-light" href="{% url 'templates_manager:settings' t.pk %}" title="Settings"><i class="bi bi-gear"></i><span class="visually-hidden">Settings</span></a>
+          <form method="post" action="{% url 'templates_manager:duplicate' t.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-light" title="Duplicate"><i class="bi bi-copy"></i><span class="visually-hidden">Duplicate</span></button></form>
+          {% if not t.is_default %}<form method="post" action="{% url 'templates_manager:delete' t.pk %}" class="d-inline" data-confirm="Delete '{{ t.name }}'? Only possible when nothing uses it." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
+        </td>
+      </tr>
+    {% endwith %}{% empty %}<tr><td colspan="7"><div class="empty-state">No templates.</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base_dashboard.html" %}
+{% block title %}SEO Settings{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">SEO Settings</h1><p class="page-subtitle">Site-wide defaults. Every page, record and category also has its own SEO fields. <a href="/sitemap.xml" target="_blank" rel="noopener">sitemap.xml</a> ({{ sitemap_count }} URLs) · <a href="/robots.txt" target="_blank" rel="noopener">robots.txt</a></p></div>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <form method="post" novalidate>{% csrf_token %}{% include "dashboard/partials/form_errors.html" %}
+      {% for label, fields in fieldsets %}<div class="card mb-3"><div class="card-header">{{ label }}</div><div class="card-body">{% for field in fields %}{% include "dashboard/partials/field.html" %}{% endfor %}</div></div>{% endfor %}
+      <div class="sticky-actions"><button class="btn btn-primary">Save SEO settings</button></div>
+    </form>
+  </div>
+  <div class="col-xl-4">
+    <div class="card"><div class="card-header">Published records without a description</div>
+      <ul class="list-group list-group-flush small">{% for i in missing_descriptions %}<li class="list-group-item"><a href="{% url 'cms:item_edit' i.content_type.slug i.pk %}">{{ i.title }}</a> <span class="text-muted">({{ i.content_type.singular_name }})</span></li>{% empty %}<li class="list-group-item text-muted">All published records have a description.</li>{% endfor %}</ul>
+    </div>
+    <div class="card mt-3"><div class="card-body small">
+      <p class="fw-semibold text-dark mb-2">Built in on every page</p>
+      <ul class="mb-0"><li>Title, description, canonical URL, robots</li><li>Open Graph and Twitter card tags</li><li>One H1 per page (enforced)</li><li>Breadcrumbs with BreadcrumbList data</li><li>Organization, WebSite, Article, Service and FAQPage structured data where relevant</li><li>Correct 404, 410 and 503 status codes</li></ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

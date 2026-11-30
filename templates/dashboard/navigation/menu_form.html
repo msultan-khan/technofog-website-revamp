@@ -1,0 +1,16 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ menu.name }}{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">{{ menu.name }}</h1><p class="page-subtitle">Top-level items with children become dropdowns. For a content type link, "List categories automatically" adds its visible categories as a dropdown. Items whose target is unpublished are hidden on the site.</p></div>{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  <div class="card mb-3"><div class="card-header">Menu</div><div class="card-body"><div class="row">{% for field in form %}<div class="col-md-4">{% include "dashboard/partials/field.html" %}</div>{% endfor %}</div></div></div>
+  <div class="card mb-3"><div class="card-header">Menu items</div><div class="card-body">
+    <p class="small text-muted">Set Link type, then choose the matching target (page, content type, category or record) or type a URL. Use Parent to nest an item and Position to order it.</p>
+    {% include "dashboard/partials/formset.html" with formset=formset add_label="Add menu item" %}
+  </div></div>
+  <div class="d-flex gap-2 sticky-actions"><button class="btn btn-primary">Save menu</button><a class="btn btn-light" href="{% url 'navigation:list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

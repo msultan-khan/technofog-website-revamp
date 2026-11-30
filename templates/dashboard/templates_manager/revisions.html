@@ -1,0 +1,11 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Published versions{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">Published versions: {{ tpl.name }}</h1><p class="page-subtitle">Load an earlier version into the draft, review it in the builder, then publish to roll back.</p></div>{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive"><table class="table">
+  <thead><tr><th>Version</th><th>Published</th><th>By</th><th>Sections</th><th class="text-end"></th></tr></thead>
+  <tbody>{% for r in revisions %}<tr><td>v{{ r.version }}{% if r.version == tpl.config_version %} <span class="badge text-bg-success">Live</span>{% endif %}</td><td>{{ r.published_at|date:"M j, Y H:i" }}</td><td>{{ r.published_by|default:"System" }}</td><td>{{ r.config.sections|length }}</td>
+    <td class="text-end"><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ r.pk }}"><button class="btn btn-sm btn-outline-primary">Load into draft</button></form></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">Not published yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

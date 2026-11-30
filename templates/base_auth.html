@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Sign in{% endblock %} | {{ SITE_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-panel" aria-hidden="true">
+    <div class="d-flex align-items-center gap-2 fw-semibold text-white"><span class="brand-mark d-inline-grid rounded-2 bg-primary text-white" style="width:32px;height:32px;place-items:center"><i class="bi bi-grid-1x2-fill"></i></span>{{ SITE_NAME }}</div>
+    <div>
+      <h2 class="mb-3">Manage content, pages and leads from one place.</h2>
+      <p class="mb-0 opacity-75">Content management dashboard for authorised staff.</p>
+    </div>
+    <p class="small opacity-50 mb-0">Access is restricted and monitored.</p>
+  </section>
+  <main class="auth-form">
+    <div class="inner">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+</body>
+</html>

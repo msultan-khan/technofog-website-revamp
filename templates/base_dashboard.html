@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Dashboard{% endblock %} | {{ SITE_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="dash-shell">
+  {% include "dashboard/partials/sidebar.html" %}
+  <div class="dash-backdrop" id="dashBackdrop"></div>
+  <div class="dash-main">
+    {% include "dashboard/partials/topbar.html" %}
+    <main class="dash-content" id="main">
+      {% include "dashboard/partials/breadcrumbs.html" %}
+      {% block page_header %}{% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "dashboard/partials/toasts.html" %}
+{% include "dashboard/partials/confirm_modal.html" %}
+{% include "dashboard/partials/media_modal.html" %}
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/quill/quill.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% load site_tags %}{% if data.rows %}
+{% include "frontend/partials/heading.html" with compact=True %}
+{% if s.layout == "table" %}
+<table class="table"><tbody>{% for r in data.rows %}<tr>{% if s.show_labels %}<th scope="row" class="w-25">{{ r.label }}</th>{% endif %}<td>{% include "frontend/partials/field_value.html" %}</td></tr>{% endfor %}</tbody></table>
+{% elif s.layout == "list" %}
+<dl class="mb-0">{% for r in data.rows %}{% if s.show_labels %}<dt class="field-label">{{ r.label }}</dt>{% endif %}<dd class="mb-3 field-value">{% include "frontend/partials/field_value.html" %}</dd>{% endfor %}</dl>
+{% elif s.layout == "stacked" %}
+{% for r in data.rows %}<div class="mb-4">{% if s.show_labels %}<h3 class="h5">{{ r.label }}</h3>{% endif %}<div class="prose">{% include "frontend/partials/field_value.html" %}</div></div>{% endfor %}
+{% else %}
+<div class="field-grid">{% for r in data.rows %}<div class="field-cell">{% if s.show_labels %}<div class="field-label">{{ r.label }}</div>{% endif %}<div class="field-value">{% include "frontend/partials/field_value.html" %}</div></div>{% endfor %}</div>
+{% endif %}
+{% endif %}

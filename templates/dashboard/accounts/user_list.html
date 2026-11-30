@@ -1,0 +1,73 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Users{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">Users</h1><p class="page-subtitle">Accounts that can sign in to the dashboard.</p></div>
+  <a href="{% url 'manage:user_create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add user</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="card-body border-bottom row g-2 align-items-end" role="search">
+    <div class="col-12 col-md-5">
+      <label class="form-label small text-muted" for="q">Search</label>
+      <input type="search" class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="Name or email">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small text-muted" for="role">Role</label>
+      <select class="form-select" id="role" name="role" data-autosubmit>
+        <option value="">All roles</option>
+        {% for r in roles %}<option value="{{ r.pk }}"{% if filters.role == r.pk|stringformat:"s" %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small text-muted" for="status">Status</label>
+      <select class="form-select" id="status" name="status" data-autosubmit>
+        <option value="">Any</option>
+        <option value="active"{% if filters.status == "active" %} selected{% endif %}>Active</option>
+        <option value="inactive"{% if filters.status == "inactive" %} selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <input type="hidden" name="sort" value="{{ filters.sort }}">
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-outline-primary flex-grow-1" type="submit">Filter</button>
+      {% if filters.q or filters.role or filters.status %}<a class="btn btn-light" href="{% url 'manage:user_list' %}" title="Clear filters"><i class="bi bi-x-lg"></i></a>{% endif %}
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col"><a class="sort-link" href="?{% if sort_base %}{{ sort_base }}&{% endif %}sort={% if filters.sort == 'name' or not filters.sort %}-name{% else %}name{% endif %}">Name <i class="bi bi-arrow-down-up small"></i></a></th>
+          <th scope="col" class="d-none d-md-table-cell"><a class="sort-link" href="?{% if sort_base %}{{ sort_base }}&{% endif %}sort={% if filters.sort == 'email' %}-email{% else %}email{% endif %}">Email <i class="bi bi-arrow-down-up small"></i></a></th>
+          <th scope="col">Roles</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="d-none d-lg-table-cell"><a class="sort-link" href="?{% if sort_base %}{{ sort_base }}&{% endif %}sort={% if filters.sort == '-login' %}login{% else %}-login{% endif %}">Last sign-in <i class="bi bi-arrow-down-up small"></i></a></th>
+          <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">{{ u.initials }}</span>
+              <div><a href="{% url 'manage:user_detail' u.pk %}" class="fw-medium text-decoration-none">{{ u }}</a><div class="small text-muted d-md-none">{{ u.email }}</div></div>
+            </div>
+          </td>
+          <td class="d-none d-md-table-cell">{{ u.email }}</td>
+          <td>{% for g in u.groups.all %}<span class="badge badge-role me-1">{{ g.name }}</span>{% empty %}<span class="text-muted small">None</span>{% endfor %}</td>
+          <td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+          <td class="d-none d-lg-table-cell small">{% if u.last_login %}{{ u.last_login|naturaltime }}{% else %}<span class="text-muted">Never</span>{% endif %}</td>
+          <td class="text-end"><a href="{% url 'manage:user_detail' u.pk %}" class="btn btn-sm btn-light">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-people d-block mb-2"></i>No users match these filters.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

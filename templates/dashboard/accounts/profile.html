@@ -1,0 +1,31 @@
+{% extends "base_dashboard.html" %}
+{% block title %}My profile{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">My profile</h1><p class="page-subtitle">{{ request.user.email }}</p></div>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card"><div class="card-body">
+      <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        {% include "dashboard/partials/form_errors.html" %}
+        <div class="row">
+          <div class="col-md-6">{% include "dashboard/partials/field.html" with field=form.first_name %}</div>
+          <div class="col-md-6">{% include "dashboard/partials/field.html" with field=form.last_name %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "dashboard/partials/field.html" with field=form.job_title %}</div>
+          <div class="col-md-6">{% include "dashboard/partials/field.html" with field=form.phone %}</div>
+        </div>
+        {% include "dashboard/partials/field.html" with field=form.bio %}
+        <button type="submit" class="btn btn-primary">Save profile</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card"><div class="card-header">Security</div><div class="card-body">
+      <p class="mb-3">Change your password regularly and never share it.</p>
+      <a href="{% url 'manage:password_change' %}" class="btn btn-outline-primary"><i class="bi bi-key me-1"></i>Change password</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

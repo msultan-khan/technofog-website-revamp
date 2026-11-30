@@ -1,0 +1,11 @@
+{% load site_tags %}{% include "frontend/partials/heading.html" %}
+{% if data.filters %}
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filter by category">
+  {% if data.current_category %}<a class="filter-chip" href="{% if data.current_category.parent %}{{ data.current_category.parent.get_absolute_url }}{% else %}{{ content_type.get_absolute_url }}{% endif %}">All</a>{% else %}<span class="filter-chip active">All</span>{% endif %}
+  {% for c in data.filters %}<a class="filter-chip{% if data.current_category.pk == c.pk %} active{% endif %}" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% if data.items %}
+<div class="row g-4">{% for item in data.items %}<div class="{{ s.columns|col_class }}">{% include "frontend/partials/card.html" %}</div>{% endfor %}</div>
+{% include "frontend/partials/pagination.html" with page_obj=data.page_obj %}
+{% else %}<div class="empty-note">{{ s.empty_message }}</div>{% endif %}

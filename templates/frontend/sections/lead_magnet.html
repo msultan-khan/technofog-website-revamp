@@ -1,0 +1,16 @@
+{% if data.magnet %}{% with m=data.magnet %}
+<div class="magnet-card">
+  <div class="row g-0 align-items-stretch">
+    {% if m.cover_image and not in_sidebar %}<div class="col-md-5"><img src="{{ m.cover_image.url }}" alt="{{ m.cover_image.alt_text }}" loading="lazy"></div>{% endif %}
+    <div class="{% if m.cover_image and not in_sidebar %}col-md-7{% else %}col-12{% endif %}">
+      <div class="p-4 p-lg-5">
+        <span class="eyebrow">{{ s.subtitle|default:s.heading|default:"Free resource" }}</span>
+        <h2 class="h3 mb-3">{{ m.title }}</h2>
+        <p class="mb-3">{{ m.summary }}</p>
+        {% if m.benefit_list and not in_sidebar %}<ul class="check-list mb-4">{% for b in m.benefit_list|slice:":4" %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+        <a href="{{ m.get_absolute_url }}" class="btn btn-brand">{{ s.button_label }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endwith %}{% endif %}

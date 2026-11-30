@@ -1,0 +1,35 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{% if object.pk %}{{ object.plural_name }}{% else %}New content type{% endif %}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">{% if object.pk %}{{ object.plural_name }}{% else %}New content type{% endif %}</h1>
+  <p class="page-subtitle">{% if object.is_system %}System type. It cannot be deleted, but its fields and display can be changed.{% else %}No code changes are needed: the type appears in the sidebar and on the website once saved.{% endif %}</p></div>
+  {% if object.pk %}<div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'cms:items' object.slug %}"><i class="bi bi-collection me-1"></i>Records</a>
+    {% if object.is_public %}<a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>View</a>{% endif %}
+    {% if not object.is_system %}<form method="post" action="{% url 'cms:type_delete' object.pk %}" data-confirm="Delete the content type {{ object.plural_name }}? Only possible when it has no records." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form>{% endif %}
+  </div>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  <div class="row g-3">
+    {% for label, fields in fieldsets %}
+    <div class="col-12 {% if forloop.counter == 2 or forloop.counter == 3 %}col-xl-6{% endif %}">
+      <div class="card h-100"><div class="card-header">{{ label }}</div><div class="card-body"><div class="row">
+        {% for field in fields %}<div class="{% if field.widget_type == 'checkbox' %}col-md-6{% elif field.widget_type == 'textarea' %}col-12{% else %}col-md-6{% endif %}">{% include "dashboard/partials/field.html" %}</div>{% endfor %}
+      </div></div></div>
+    </div>
+    {% endfor %}
+    <div class="col-12">
+      <div class="card"><div class="card-header">Custom fields</div><div class="card-body">
+        <p class="small text-muted">Every record of this type has title, subtitle, slug, short description, main content, images, categories, tags and SEO built in (switchable above). Add the extra fields this type needs. Removing a field hides it; saved data is kept until you delete the record.</p>
+        {% include "dashboard/partials/formset.html" with formset=formset add_label="Add field" %}
+      </div></div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 sticky-actions mt-3"><button class="btn btn-primary" type="submit">Save content type</button><a class="btn btn-light" href="{% url 'cms:types' %}">Cancel</a></div>
+</form>
+{% endblock %}

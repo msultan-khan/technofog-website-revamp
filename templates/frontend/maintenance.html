@@ -1,0 +1,7 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Back soon | {{ site.site_name }}</title><link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}"><link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body class="d-grid min-vh-100" style="place-items:center"><main class="text-center px-3" style="max-width:560px">
+<h1 class="h2">We will be back shortly</h1><p class="lead">{{ site.site_name }} is being updated. Please check back soon.</p>
+{% if site.contact_email %}<p>Need us now? <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>{% endif %}
+</main></body></html>

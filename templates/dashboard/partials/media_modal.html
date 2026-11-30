@@ -1,0 +1,19 @@
+<div class="modal fade" id="mediaModal" tabindex="-1" aria-labelledby="mediaModalTitle" aria-hidden="true" data-api="{% url 'media_library:api' %}" data-upload="{% url 'media_library:upload' %}">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="mediaModalTitle">Media library</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <input type="search" class="form-control" style="max-width:320px" placeholder="Search media" data-media-search aria-label="Search media">
+          <label class="btn btn-outline-primary mb-0" data-media-upload-label><i class="bi bi-upload me-1"></i>Upload<input type="file" class="d-none" data-media-upload multiple></label>
+          <span class="small text-muted align-self-center" data-media-status></span>
+        </div>
+        <div class="row g-3" data-media-grid></div>
+        <div class="d-flex justify-content-center gap-2 mt-3"><button type="button" class="btn btn-light btn-sm" data-media-prev>Previous</button><button type="button" class="btn btn-light btn-sm" data-media-next>Next</button></div>
+      </div>
+    </div>
+  </div>
+</div>

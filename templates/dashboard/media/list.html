@@ -1,0 +1,30 @@
+{% extends "base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Media Library{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">Media Library</h1><p class="page-subtitle">Images and documents used across the website. Thumbnails are generated automatically. SVG files are not accepted because they can carry scripts.</p></div>{% endblock %}
+{% block content %}
+{% if can_upload %}
+<div class="card mb-3"><div class="card-body">
+  <form method="post" action="{% url 'media_library:upload' %}" enctype="multipart/form-data" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-md"><label class="form-label small text-muted" for="{{ upload_form.files.id_for_label }}">Upload files (up to 20 at once)</label>{{ upload_form.files }}</div>
+    <div class="col-md-auto"><button class="btn btn-primary"><i class="bi bi-upload me-1"></i>Upload</button></div>
+  </form>
+</div></div>
+{% endif %}
+<form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
+  <input type="search" name="q" value="{{ q }}" class="form-control" style="max-width:320px" placeholder="Search title, alt text, file name" aria-label="Search media">
+  <select name="kind" class="form-select w-auto" data-autosubmit aria-label="File type"><option value="">All files</option><option value="image"{% if kind == "image" %} selected{% endif %}>Images</option><option value="document"{% if kind == "document" %} selected{% endif %}>Documents</option></select>
+  <button class="btn btn-outline-primary">Search</button>
+</form>
+<div class="row g-3">
+  {% for a in page_obj %}
+  <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+    <a href="{% url 'media_library:edit' a.pk %}" class="media-tile d-block text-decoration-none">
+      <div class="thumb">{% if a.thumb_url %}<img src="{{ a.thumb_url }}" alt="{{ a.alt_text }}" loading="lazy">{% else %}<i class="bi bi-file-earmark-text fs-1 text-muted"></i>{% endif %}</div>
+      <div class="meta text-dark">{{ a.title }}<div class="text-muted">{{ a.extension|upper }} · {{ a.size|filesizeformat }}{% if a.is_image and not a.alt_text %} · <span class="text-warning">No alt text</span>{% endif %}</div></div>
+    </a>
+  </div>
+  {% empty %}<div class="col-12"><div class="card"><div class="empty-state"><i class="bi bi-images d-block mb-2"></i>No media found.</div></div></div>{% endfor %}
+</div>
+{% if page_obj.has_other_pages %}<nav class="mt-4 d-flex justify-content-center gap-2">{% if page_obj.has_previous %}<a class="btn btn-light btn-sm" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}<span class="small align-self-center">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn btn-light btn-sm" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+{% endblock %}

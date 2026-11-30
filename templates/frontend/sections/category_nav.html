@@ -1,0 +1,8 @@
+{% load site_tags %}
+<nav class="cat-nav" aria-label="{{ s.heading|default:'Categories' }}">
+  {% if s.heading %}<div class="eyebrow">{{ s.heading }}</div>{% endif %}
+  {% for entry in data.types %}
+    <a class="cat-type" href="{{ entry.type.get_absolute_url }}"><i class="bi bi-{{ entry.type.icon }} text-primary"></i>{{ entry.type.plural_name }}</a>
+    {% if entry.tree %}{% include "frontend/partials/cat_tree.html" with nodes=entry.tree %}{% endif %}
+  {% endfor %}
+</nav>

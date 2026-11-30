@@ -1,0 +1,6 @@
+{% autoescape off %}Hello {{ user.get_short_name }},
+
+A lead has been assigned to you: {{ lead.name|default:lead.email }} ({{ lead.get_inquiry_type_display }}).
+
+Open it: {{ SITE_URL }}/dashboard/leads/{{ lead.pk }}/
+{% endautoescape %}

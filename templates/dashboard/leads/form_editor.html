@@ -1,0 +1,17 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{% if object.pk %}{{ object.name }}{% else %}New form{% endif %}{% endblock %}
+{% block page_header %}<div class="mb-4"><h1 class="page-title">{% if object.pk %}{{ object.name }}{% else %}New lead form{% endif %}</h1><p class="page-subtitle">Use the slug in a Contact form section. "Maps to" stores a field in the lead's standard columns; other fields are kept as extra details.</p></div>{% endblock %}
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  <div class="card mb-3"><div class="card-header">Form</div><div class="card-body"><div class="row">
+    {% for field in form %}<div class="{% if field.widget_type == 'textarea' %}col-md-6{% elif field.widget_type == 'checkbox' %}col-md-3{% else %}col-md-4{% endif %}">{% include "dashboard/partials/field.html" %}</div>{% endfor %}
+  </div></div></div>
+  <div class="card mb-3"><div class="card-header">Fields</div><div class="card-body">
+    <p class="small text-muted">Every form needs one Email field. Spam protection (hidden honeypot, timing check, rate limit) and CSRF protection are added automatically.</p>
+    {% include "dashboard/partials/formset.html" with formset=formset add_label="Add field" %}
+  </div></div>
+  <div class="d-flex gap-2 sticky-actions"><button class="btn btn-primary">Save form</button><a class="btn btn-light" href="{% url 'leads:forms' %}">Cancel</a></div>
+</form>
+{% endblock %}

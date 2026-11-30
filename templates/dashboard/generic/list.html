@@ -1,0 +1,43 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">{{ title }}</h1>{% if subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endif %}</div>
+  {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>{{ create_label }}</a>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<div class="card">
+  {% if has_search or filters %}
+  <form method="get" class="card-body border-bottom row g-2 align-items-end" role="search">
+    {% if has_search %}<div class="col-12 col-md"><label class="form-label small text-muted" for="q">Search</label><input type="search" class="form-control" id="q" name="q" value="{{ q }}" placeholder="Search"></div>{% endif %}
+    {% for param, label, choices, current in filters %}
+    <div class="col-6 col-md-3"><label class="form-label small text-muted" for="f-{{ param }}">{{ label }}</label>
+      <select class="form-select" id="f-{{ param }}" name="{{ param }}" data-autosubmit><option value="">All</option>{% for v, l in choices %}<option value="{{ v }}"{% if current == v|stringformat:"s" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    {% endfor %}
+    <div class="col-12 col-md-auto"><button class="btn btn-outline-primary" type="submit">Apply</button></div>
+  </form>
+  {% endif %}
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr>{% for c in columns %}<th scope="col" class="{{ c.css }}">{{ c.label }}</th>{% endfor %}<th class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          {% for col, value in row.cells %}<td class="{{ col.css }}">{% if col.link and row.edit_url %}<a href="{{ row.edit_url }}" class="fw-medium text-decoration-none">{{ value }}</a>{% else %}{{ value|default_if_none:"" }}{% endif %}</td>{% endfor %}
+          <td class="text-end text-nowrap">
+            {% for label, url, icon in row.actions %}<a href="{{ url }}" class="btn btn-sm btn-light" title="{{ label }}"><i class="bi bi-{{ icon }}"></i><span class="visually-hidden">{{ label }}</span></a> {% endfor %}
+            {% if row.edit_url %}<a href="{{ row.edit_url }}" class="btn btn-sm btn-light">Open</a>{% endif %}
+            {% if row.delete_url %}<form method="post" action="{{ row.delete_url }}" class="d-inline" data-confirm="Delete '{{ row.obj }}'? This cannot be undone." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{ row.obj }}"><i class="bi bi-trash"></i></button></form>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ columns|length|add:1 }}"><div class="empty-state"><i class="bi bi-inbox d-block mb-2"></i>{{ empty_message }}</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">{{ title }}</h1>{% if subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endif %}</div>
+  {% if view_url %}<a href="{{ view_url }}" class="btn btn-outline-secondary" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>View on website</a>{% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  {% for label, fields in fieldsets %}
+  <div class="card mb-3">
+    {% if label %}<div class="card-header">{{ label }}</div>{% endif %}
+    <div class="card-body"><div class="row">
+      {% for field in fields %}<div class="{% if field.widget_type == 'checkbox' or field.widget_type == 'select' or field.widget_type == 'number' or field.widget_type == 'email' or field.widget_type == 'url' or field.widget_type == 'color' %}col-md-6{% else %}col-12{% endif %}">{% include "dashboard/partials/field.html" %}</div>{% endfor %}
+    </div></div>
+  </div>
+  {% endfor %}
+  <div class="d-flex gap-2 sticky-actions"><button type="submit" class="btn btn-primary">Save</button><a href="{{ cancel_url }}" class="btn btn-light">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% autoescape off %}A new comment is waiting for approval on "{{ item.title }}".
+
+From: {{ comment.name }} <{{ comment.email }}>
+
+{{ comment.body }}
+
+Moderate: {{ SITE_URL }}/dashboard/comments/?status=pending
+{% endautoescape %}

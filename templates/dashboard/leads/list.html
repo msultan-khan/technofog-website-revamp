@@ -1,0 +1,44 @@
+{% extends "base_dashboard.html" %}
+{% load humanize site_tags %}
+{% block title %}Leads{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="page-title">Leads</h1><p class="page-subtitle">{% if perms.core.manage_leads %}All form submissions.{% else %}Leads assigned to you.{% endif %} {{ total_visible }} in total{% if due %}, <a href="?follow_up=due">{{ due }} follow-up{{ due|pluralize }} due</a>{% endif %}.</p></div>
+  {% if can_export %}<a class="btn btn-outline-secondary" href="{% url 'leads:export' %}?{{ querystring }}"><i class="bi bi-download me-1"></i>Export CSV</a>{% endif %}
+</div>
+<ul class="nav nav-pills small mb-3 gap-1">
+  <li class="nav-item"><a class="nav-link py-1{% if not g.status %} active{% endif %}" href="?">All</a></li>
+  {% for v, l in status_choices %}<li class="nav-item"><a class="nav-link py-1{% if g.status == v %} active{% endif %}" href="?status={{ v }}">{{ l }} <span class="badge text-bg-light">{{ counts|get:v|default:0 }}</span></a></li>{% endfor %}
+</ul>
+{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" class="card-body border-bottom row g-2 align-items-end" role="search">
+    <input type="hidden" name="status" value="{{ g.status }}">
+    <div class="col-12 col-lg-3"><label class="form-label small text-muted" for="q">Search</label><input type="search" id="q" name="q" value="{{ g.q }}" class="form-control" placeholder="Name, email, company, message"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small text-muted" for="inquiry">Inquiry type</label><select class="form-select" id="inquiry" name="inquiry" data-autosubmit><option value="">All</option>{% for v, l in inquiry_choices %}<option value="{{ v }}"{% if g.inquiry == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-lg-2"><label class="form-label small text-muted" for="owner">Assigned</label><select class="form-select" id="owner" name="owner" data-autosubmit><option value="">Anyone</option><option value="me"{% if g.owner == "me" %} selected{% endif %}>Me</option>{% if perms.core.manage_leads %}<option value="none"{% if g.owner == "none" %} selected{% endif %}>Unassigned</option>{% for u in owners %}<option value="{{ u.pk }}"{% if g.owner == u.pk|stringformat:"s" %} selected{% endif %}>{{ u }}</option>{% endfor %}{% endif %}</select></div>
+    <div class="col-6 col-lg-2"><label class="form-label small text-muted" for="from">From</label><input type="date" id="from" name="from" value="{{ g.from }}" class="form-control"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small text-muted" for="to">To</label><input type="date" id="to" name="to" value="{{ g.to }}" class="form-control"></div>
+    <div class="col-12 col-lg-1"><button class="btn btn-outline-primary w-100">Apply</button></div>
+  </form>
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr>
+      <th><a class="sort-link" href="?{{ querystring }}&sort={% if g.sort == 'name' %}-name{% else %}name{% endif %}">Lead <i class="bi bi-arrow-down-up small"></i></a></th>
+      <th class="d-none d-md-table-cell">Company</th><th>Inquiry</th><th>Status</th><th class="d-none d-lg-table-cell">Assigned</th>
+      <th class="d-none d-md-table-cell"><a class="sort-link" href="?{{ querystring }}&sort={% if g.sort == '-created' or not g.sort %}created{% else %}-created{% endif %}">Received <i class="bi bi-arrow-down-up small"></i></a></th>
+    </tr></thead>
+    <tbody>{% for row in rows %}{% with l=row.obj %}
+      <tr>
+        <td><a class="fw-medium text-decoration-none" href="{% url 'leads:detail' l.pk %}">{{ l.name|default:l.email }}</a><div class="small text-muted">{{ l.email }}</div></td>
+        <td class="d-none d-md-table-cell small">{{ l.company }}{% if l.designation %}<div class="text-muted">{{ l.designation }}</div>{% endif %}</td>
+        <td class="small">{{ l.get_inquiry_type_display }}{% if l.interested_service %}<div class="text-muted">{{ l.interested_service|truncatechars:40 }}</div>{% endif %}</td>
+        <td><span class="badge text-bg-{{ status_badges|get:l.status }}">{{ l.get_status_display }}</span>{% if l.follow_up_at %}<div class="small {% if l.follow_up_at <= today %}text-danger{% else %}text-muted{% endif %}">Follow up {{ l.follow_up_at|date:"M j" }}</div>{% endif %}</td>
+        <td class="d-none d-lg-table-cell small">{{ l.assigned_to|default:"Unassigned" }}</td>
+        <td class="d-none d-md-table-cell small">{{ l.created_at|naturaltime }}</td>
+      </tr>
+    {% endwith %}{% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox d-block mb-2"></i>No leads match these filters.</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "dashboard/partials/pagination.html" %}
+</div>
+{% endblock %}

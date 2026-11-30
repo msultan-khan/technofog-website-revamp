@@ -1,0 +1,23 @@
+{% if data.lead_form %}
+{% if s.layout == "with_details" and not in_sidebar and not in_column %}
+<div class="row g-5 align-items-start">
+  <div class="col-lg-5">
+    {% include "frontend/partials/heading.html" %}
+    {% if data.lead_form.intro %}<p>{{ data.lead_form.intro }}</p>{% endif %}
+    <ul class="list-unstyled contact-details mt-4">
+      {% if site.contact_email %}<li><i class="bi bi-envelope"></i><div><div class="fw-semibold text-dark">Email</div><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></div></li>{% endif %}
+      {% if site.contact_phone %}<li><i class="bi bi-telephone"></i><div><div class="fw-semibold text-dark">Phone</div><a href="tel:{{ site.contact_phone|cut:' ' }}">{{ site.contact_phone }}</a></div></li>{% endif %}
+      {% if site.address %}<li><i class="bi bi-geo-alt"></i><div><div class="fw-semibold text-dark">Office</div>{{ site.address|linebreaksbr }}</div></li>{% endif %}
+      {% if site.business_hours %}<li><i class="bi bi-clock"></i><div><div class="fw-semibold text-dark">Hours</div>{{ site.business_hours }}</div></li>{% endif %}
+    </ul>
+  </div>
+  <div class="col-lg-7"><div class="lead-form-card">{% include "frontend/partials/lead_form.html" with form=data.form lead_form=data.lead_form %}</div></div>
+</div>
+{% else %}
+<div class="{% if not in_sidebar %}mx-auto{% endif %}" style="max-width:760px">
+  {% include "frontend/partials/heading.html" %}
+  {% if data.lead_form.intro %}<p>{{ data.lead_form.intro }}</p>{% endif %}
+  <div class="lead-form-card{% if in_sidebar %} p-3{% endif %}">{% include "frontend/partials/lead_form.html" with form=data.form lead_form=data.lead_form %}</div>
+</div>
+{% endif %}
+{% endif %}

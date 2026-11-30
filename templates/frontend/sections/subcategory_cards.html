@@ -1,0 +1,22 @@
+{% load site_tags %}{% include "frontend/partials/heading.html" %}
+{% if data.cards %}
+<div class="row g-4">{% for card in data.cards %}
+  <div class="{{ s.columns|col_class }}">
+    <article class="subcat-card">
+      {% if s.show_image and card.category.image %}<img class="subcat-img" src="{{ card.category.image.thumb_url }}" alt="" loading="lazy">{% endif %}
+      <div class="subcat-body">
+        <h2 class="h5 mb-2">{% if card.category.icon %}<i class="bi bi-{{ card.category.icon }} text-primary me-2"></i>{% endif %}<a href="{{ card.category.get_absolute_url }}" class="text-decoration-none text-reset">{{ card.category.name }}</a></h2>
+        {% if s.show_description and card.category.description %}<p class="text-muted small mb-1">{{ card.category.description|truncatechars:160 }}</p>{% endif %}
+        {% if card.items %}<ul>{% for it in card.items %}<li><a href="{{ it.get_absolute_url }}">{{ it.title }}</a></li>{% endfor %}</ul>
+        {% else %}<p class="small text-muted my-3">No published records yet.</p>{% endif %}
+        <a class="view-all-link mt-auto" href="{{ card.category.get_absolute_url }}">{{ s.view_all_label|default:"View all" }}{% if card.total %} ({{ card.total }}){% endif %} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </article>
+  </div>
+{% endfor %}</div>
+{% endif %}
+{% if data.direct_items %}
+<h2 class="h4 mt-5 mb-4">More {{ content_type.plural_name|lower }}</h2>
+<div class="row g-4">{% for item in data.direct_items %}<div class="col-md-6">{% include "frontend/partials/card.html" with s=s %}</div>{% endfor %}</div>
+{% endif %}
+{% if not data.cards and not data.direct_items %}<div class="empty-note">Nothing has been published here yet.</div>{% endif %}

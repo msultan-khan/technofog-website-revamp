@@ -1,0 +1,45 @@
+{% extends "base_dashboard.html" %}
+{% load static %}
+{% block title %}{{ target.label }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="page-title mb-0">{{ target.label }}</h1>
+    <p class="page-subtitle small mb-0">{{ obj.get_kind_display|default:"" }}{% if target.content_type %} · {{ target.content_type.plural_name }}{% endif %} · <span data-version>v{{ obj.config_version }}</span> <span class="badge text-bg-warning{% if not obj.has_unpublished_changes %} d-none{% endif %}" data-unpublished>Unpublished changes</span><span class="badge text-bg-light d-none" data-dirty>Not saved</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-light" href="{{ target.urls.settings }}"><i class="bi bi-gear me-1"></i>{% if target.is_page %}Page details{% else %}Settings{% endif %}</a>
+    <a class="btn btn-light" href="{{ target.urls.revisions }}"><i class="bi bi-clock-history me-1"></i>History</a>
+    <button class="btn btn-outline-secondary" type="button" data-action="preview"><i class="bi bi-eye me-1"></i>Preview</button>
+    <button class="btn btn-outline-primary" type="button" data-action="draft"><i class="bi bi-save me-1"></i>Save draft</button>
+    <button class="btn btn-success" type="button" data-action="publish"><i class="bi bi-send me-1"></i>Publish</button>
+  </div>
+</div>
+<div class="alert alert-warning py-2 small{% if not builder_data.warnings %} d-none{% endif %}" data-warnings>{% for w in builder_data.warnings %}<div>{{ w }}</div>{% endfor %}</div>
+{% endblock %}
+{% block content %}
+<div class="builder" data-builder>
+  <div class="builder-panel">
+    <div class="panel-head"><span>Sections</span>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg"></i> Add</button>
+        <ul class="dropdown-menu dropdown-menu-end" style="max-height:60vh;overflow:auto" data-add-menu></ul>
+      </div>
+    </div>
+    <div class="panel-body" data-section-list></div>
+  </div>
+  <div class="builder-panel">
+    <div class="panel-head"><span data-settings-title>Section settings</span></div>
+    <div class="panel-body" data-settings><p class="text-muted small">Select a section to configure it.</p></div>
+  </div>
+  <div class="builder-panel builder-preview">
+    <div class="panel-head"><span>Preview</span>
+      <select class="form-select form-select-sm w-auto" data-sample aria-label="Sample record">{% for v, l in builder_data.samples %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    </div>
+    <iframe name="builder-preview" title="Template preview" data-preview-frame></iframe>
+  </div>
+</div>
+<form method="post" action="{{ target.urls.preview }}" target="builder-preview" class="d-none" data-preview-form>{% csrf_token %}<input type="hidden" name="config"><input type="hidden" name="sample"></form>
+{{ builder_data|json_script:"builder-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/builder.js' %}"></script>{% endblock %}

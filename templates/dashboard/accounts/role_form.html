@@ -1,0 +1,47 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{% if role %}{{ role.name }}{% else %}New role{% endif %}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title">{% if role %}{{ role.name }}{% else %}New role{% endif %}</h1>
+  <p class="page-subtitle">{% if profile.is_system %}System role. Its name is fixed; permissions can be adjusted.{% else %}Choose exactly what members of this role can do.{% endif %}</p></div>
+  {% if can_reset and request.user.is_super_administrator and profile.key != "super-administrator" %}
+  <form method="post" action="{% url 'manage:role_reset' role.pk %}" data-confirm="Restore {{ role.name }} to its default permissions? Custom changes to this role will be lost." data-confirm-label="Restore defaults" data-confirm-variant="primary">
+    {% csrf_token %}<button class="btn btn-outline-secondary" type="submit"><i class="bi bi-arrow-counterclockwise me-1"></i>Restore defaults</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block content %}
+<form method="post" class="needs-validation" novalidate>
+  {% csrf_token %}
+  {% include "dashboard/partials/form_errors.html" %}
+  <div class="row g-3">
+    <div class="col-12 col-xl-4">
+      <div class="card"><div class="card-header">Role</div><div class="card-body">
+        {% include "dashboard/partials/field.html" with field=form.name %}
+        {% include "dashboard/partials/field.html" with field=form.description %}
+      </div></div>
+      {% if members is not None %}
+      <div class="card mt-3"><div class="card-header">Members ({{ members|length }})</div>
+        <ul class="list-group list-group-flush">
+          {% for m in members %}<li class="list-group-item"><a class="text-decoration-none" href="{% url 'manage:user_detail' m.pk %}">{{ m }}</a><div class="small text-muted">{{ m.email }}</div></li>
+          {% empty %}<li class="list-group-item text-muted">No users have this role.</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+    <div class="col-12 col-xl-8">
+      <div class="card"><div class="card-header">Permissions</div><div class="card-body">
+        {% if form.permissions.help_text %}<div class="alert alert-info py-2">{{ form.permissions.help_text }}</div>{% endif %}
+        {% for error in form.permissions.errors %}<div class="alert alert-danger py-2">{{ error }}</div>{% endfor %}
+        <p class="small text-muted">Permissions for modules delivered in later phases appear here automatically once those modules are installed.</p>
+        {{ form.permissions }}
+      </div></div>
+    </div>
+  </div>
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary">{% if role %}Save role{% else %}Create role{% endif %}</button>
+    <a href="{% url 'manage:role_list' %}" class="btn btn-light">Cancel</a>
+  </div>
+</form>
+{% endblock %}

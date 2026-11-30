@@ -1,0 +1,11 @@
+{% load site_tags %}{% if data.author %}
+<div class="author-box">
+  <span class="avatar-initials" aria-hidden="true">{{ data.author.get_full_name|default:data.author.get_short_name|initials }}</span>
+  <div>
+    <div class="small text-muted">Written by</div>
+    <div class="fw-semibold text-dark">{{ data.author.get_full_name|default:data.author.get_short_name }}</div>
+    {% if s.show_title and data.profile.job_title %}<div class="small text-muted">{{ data.profile.job_title }}</div>{% endif %}
+    {% if s.show_bio and data.profile.bio %}<p class="mt-2 mb-0 small">{{ data.profile.bio }}</p>{% endif %}
+  </div>
+</div>
+{% endif %}

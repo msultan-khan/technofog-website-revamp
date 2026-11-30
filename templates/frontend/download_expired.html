@@ -1,0 +1,8 @@
+{% extends "frontend/base.html" %}
+{% block content %}
+<section class="py-6"><div class="container container-narrow text-center">
+  <h1 class="h2">This download link has expired</h1>
+  <p class="lead">Links work for a limited time and number of downloads. Request a fresh link below.</p>
+  <a class="btn btn-brand" href="{{ magnet.get_absolute_url }}">Get a new link</a>
+</div></section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base_dashboard.html" %}
+{% load site_tags %}
+{% block title %}{{ lead.name|default:lead.email }}{% endblock %}
+{% block page_header %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div><h1 class="page-title">{{ lead.name|default:lead.email }}</h1>
+    <p class="page-subtitle"><span class="badge text-bg-{{ status_badges|get:lead.status }}">{{ lead.get_status_display }}</span> · {{ lead.get_inquiry_type_display }} · received {{ lead.created_at|date:"M j, Y H:i" }}</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="mailto:{{ lead.email }}?subject={{ 'Re: your inquiry'|urlencode }}"><i class="bi bi-envelope me-1"></i>Email</a>
+    {% if lead.phone %}<a class="btn btn-outline-primary" href="tel:{{ lead.phone|cut:' ' }}"><i class="bi bi-telephone me-1"></i>Call</a>{% endif %}
+    {% if perms.core.manage_leads and perms.leads.delete_lead %}<form method="post" action="{% url 'leads:delete' lead.pk %}" data-confirm="Delete this lead and its notes permanently? Use this for spam or data deletion requests." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-outline-danger" aria-label="Delete lead"><i class="bi bi-trash"></i></button></form>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card mb-3"><div class="card-header">Contact and inquiry</div><div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><a href="mailto:{{ lead.email }}">{{ lead.email }}</a></dd>
+        {% if lead.phone %}<dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ lead.phone }}</dd>{% endif %}
+        {% if lead.company %}<dt class="col-sm-3">Company</dt><dd class="col-sm-9">{{ lead.company }}</dd>{% endif %}
+        {% if lead.designation %}<dt class="col-sm-3">Job title</dt><dd class="col-sm-9">{{ lead.designation }}</dd>{% endif %}
+        {% if lead.interested_service %}<dt class="col-sm-3">Service</dt><dd class="col-sm-9">{{ lead.interested_service }}</dd>{% endif %}
+        {% for k, v in lead.extra.items %}<dt class="col-sm-3">{{ k }}</dt><dd class="col-sm-9">{{ v|default:"-" }}</dd>{% endfor %}
+      </dl>
+      {% if lead.message %}<hr><div class="fw-semibold text-dark mb-1">Message</div><p class="mb-0">{{ lead.message|linebreaksbr }}</p>{% endif %}
+    </div></div>
+    <div class="card mb-3"><div class="card-header">Notes and activity</div><div class="card-body">
+      <form method="post" class="mb-3">{% csrf_token %}{% include "dashboard/partials/field.html" with field=note_form.body %}<button class="btn btn-primary btn-sm">Add note</button></form>
+      {% for n in notes %}<div class="border-top py-2{% if n.is_system %} text-muted small{% endif %}"><div class="small text-muted">{{ n.author|default:"System" }} · {{ n.created_at|date:"M j, Y H:i" }}</div>{{ n.body|linebreaksbr }}</div>
+      {% empty %}<p class="text-muted small mb-0">No notes yet.</p>{% endfor %}
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-4">
+    <div class="card mb-3"><div class="card-header">Pipeline</div><div class="card-body">
+      <form method="post">{% csrf_token %}{% include "dashboard/partials/form_errors.html" with form=update_form %}{% for field in update_form %}{% include "dashboard/partials/field.html" %}{% endfor %}<button class="btn btn-primary w-100">Update lead</button></form>
+    </div></div>
+    <div class="card mb-3"><div class="card-header">Source</div><div class="card-body small">
+      <div><span class="text-muted">Form:</span> {{ lead.form|default:"Deleted form" }}</div>
+      <div><span class="text-muted">Page:</span> {% if lead.source_path %}<a href="{{ lead.source_path }}" target="_blank" rel="noopener">{{ lead.source_path }}</a>{% else %}-{% endif %}</div>
+      {% if lead.source_item %}<div><span class="text-muted">Content:</span> {{ lead.source_item.content_type.singular_name }}: {{ lead.source_item.title }}</div>{% endif %}
+      {% if lead.referrer %}<div class="text-truncate"><span class="text-muted">Referrer:</span> {{ lead.referrer }}</div>{% endif %}
+      {% if lead.utm_source or lead.utm_campaign %}<div><span class="text-muted">Campaign:</span> {{ lead.utm_source }} / {{ lead.utm_medium }} / {{ lead.utm_campaign }}</div>{% endif %}
+      <div><span class="text-muted">Consent:</span> {% if lead.consent_given %}Given{% else %}Not recorded{% endif %}</div>
+      {% for m in magnets %}<div><span class="text-muted">Resource:</span> {{ m.magnet.title }} ({{ m.download_count }} download{{ m.download_count|pluralize }})</div>{% endfor %}
+    </div></div>
+    {% if assignments %}<div class="card mb-3"><div class="card-header">Assignment history</div><ul class="list-group list-group-flush small">{% for a in assignments %}<li class="list-group-item">{{ a.assigned_to|default:"Unassigned" }}<div class="text-muted">by {{ a.assigned_by|default:"System" }}, {{ a.created_at|date:"M j, H:i" }}</div></li>{% endfor %}</ul></div>{% endif %}
+    {% if other_leads %}<div class="card mb-3"><div class="card-header">Other inquiries from this email</div><ul class="list-group list-group-flush small">{% for o in other_leads %}<li class="list-group-item"><a href="{% url 'leads:detail' o.pk %}">{{ o.get_inquiry_type_display }}</a> · {{ o.created_at|date:"M j, Y" }}</li>{% endfor %}</ul></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<section id="{{ section.s.anchor|default:section.id }}" class="{{ section.classes }}">
+  <div class="{{ section.container }}">
+    {% include section.template with s=section.s data=section.data sid=section.id %}
+  </div>
+</section>

@@ -1,0 +1,14 @@
+{% load site_tags %}{% include "frontend/partials/heading.html" %}
+{% if data.items %}
+{% if s.style == "list" %}
+<div class="row g-4">{% for it in data.items %}
+  <div class="{{ s.columns|col_class }}"><div class="benefit-item"><span class="benefit-icon"><i class="bi bi-{{ it.icon|default:'check2' }}"></i></span><div><h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}</div></div></div>
+{% endfor %}</div>
+{% elif s.style == "plain" %}
+<div class="row g-4">{% for it in data.items %}<div class="{{ s.columns|col_class }}"><h3 class="h5">{% if it.icon %}<i class="bi bi-{{ it.icon }} text-primary me-2"></i>{% endif %}{{ it.title }}</h3>{% if it.text %}<p class="mb-0 text-muted">{{ it.text }}</p>{% endif %}</div>{% endfor %}</div>
+{% else %}
+<div class="row g-4">{% for it in data.items %}
+  <div class="{{ s.columns|col_class }}"><div class="feature-card reveal">{% if it.icon %}<div class="feature-icon"><i class="bi bi-{{ it.icon }}"></i></div>{% endif %}<h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}</div></div>
+{% endfor %}</div>
+{% endif %}
+{% endif %}
