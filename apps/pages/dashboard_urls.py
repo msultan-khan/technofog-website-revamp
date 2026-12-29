@@ -15,4 +15,5 @@ urlpatterns = [
     path("pages/<int:pk>/sections/preview/", v.PageBuilderPreview.as_view(), name="builder_preview"),
     path("pages/<int:pk>/revisions/", v.PageRevisions.as_view(), name="revisions"),
     path("homepage/", v.HomepageBuilder.as_view(), name="homepage"),
+    path("services-page/", v.ServicesPageBuilder.as_view(), name="services_page"),
 ]

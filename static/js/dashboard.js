@@ -102,6 +102,7 @@ window.MediaLibrary = (function () {
     const thumb = document.createElement("div");
     thumb.className = "thumb";
     if (a.thumb) { const img = document.createElement("img"); img.src = a.thumb; img.alt = ""; img.loading = "lazy"; thumb.appendChild(img); }
+    else if (a.kind === "video") { thumb.innerHTML = '<i class="bi bi-file-earmark-play fs-2 text-muted"></i>'; }
     else { thumb.innerHTML = '<i class="bi bi-file-earmark-text fs-2 text-muted"></i>'; }
     const meta = document.createElement("div");
     meta.className = "meta";

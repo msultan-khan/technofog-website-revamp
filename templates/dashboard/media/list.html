@@ -13,14 +13,14 @@
 {% endif %}
 <form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
   <input type="search" name="q" value="{{ q }}" class="form-control" style="max-width:320px" placeholder="Search title, alt text, file name" aria-label="Search media">
-  <select name="kind" class="form-select w-auto" data-autosubmit aria-label="File type"><option value="">All files</option><option value="image"{% if kind == "image" %} selected{% endif %}>Images</option><option value="document"{% if kind == "document" %} selected{% endif %}>Documents</option></select>
+  <select name="kind" class="form-select w-auto" data-autosubmit aria-label="File type"><option value="">All files</option><option value="image"{% if kind == "image" %} selected{% endif %}>Images</option><option value="video"{% if kind == "video" %} selected{% endif %}>Videos</option><option value="document"{% if kind == "document" %} selected{% endif %}>Documents</option></select>
   <button class="btn btn-outline-primary">Search</button>
 </form>
 <div class="row g-3">
   {% for a in page_obj %}
   <div class="col-6 col-sm-4 col-md-3 col-xl-2">
     <a href="{% url 'media_library:edit' a.pk %}" class="media-tile d-block text-decoration-none">
-      <div class="thumb">{% if a.thumb_url %}<img src="{{ a.thumb_url }}" alt="{{ a.alt_text }}" loading="lazy">{% else %}<i class="bi bi-file-earmark-text fs-1 text-muted"></i>{% endif %}</div>
+      <div class="thumb">{% if a.thumb_url %}<img src="{{ a.thumb_url }}" alt="{{ a.alt_text }}" loading="lazy">{% elif a.is_video %}<i class="bi bi-file-earmark-play fs-1 text-muted"></i>{% else %}<i class="bi bi-file-earmark-text fs-1 text-muted"></i>{% endif %}</div>
       <div class="meta text-dark">{{ a.title }}<div class="text-muted">{{ a.extension|upper }} · {{ a.size|filesizeformat }}{% if a.is_image and not a.alt_text %} · <span class="text-warning">No alt text</span>{% endif %}</div></div>
     </a>
   </div>

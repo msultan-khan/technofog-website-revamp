@@ -1,0 +1,44 @@
+<div class="content-media content-media--{{ data.position }}{% if data.columns|length == 1 %} content-media--single{% endif %}" style="--content-media-pad-top:{{ data.padding_top }}px;--content-media-pad-bottom:{{ data.padding_bottom }}px">
+  {% for column in data.columns %}
+  {% if column == "text" %}
+  <div class="content-media-text">
+    {% if data.heading_text %}
+    {% if s.heading_element == "p" %}<p id="{{ sid }}-heading" class="section-title content-media-heading">{{ data.heading_text }}</p>
+    {% elif s.heading_element == "h1" or s.heading_element == "h2" or s.heading_element == "h3" or s.heading_element == "h4" or s.heading_element == "h5" or s.heading_element == "h6" %}<{{ s.heading_element }} id="{{ sid }}-heading" class="section-title content-media-heading">{{ data.heading_text }}</{{ s.heading_element }}>
+    {% else %}<h2 id="{{ sid }}-heading" class="section-title content-media-heading">{{ data.heading_text }}</h2>{% endif %}
+    {% endif %}
+    {% if data.paragraph %}<div class="section-description content-media-copy">{{ data.paragraph|linebreaks }}</div>{% endif %}
+    {% if data.icons %}
+    <ul class="content-media-list" role="list">
+      {% for item in data.icons %}
+      <li class="content-media-item">
+        <span class="content-media-icon" aria-hidden="true"><i class="bi bi-{{ item.icon }}"></i></span>
+        <span class="content-media-item-text">{{ item.text }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="content-media-media{% if not data.image %} content-media-media--video{% endif %}">
+    {% if data.image %}
+    <img src="{{ data.image.url }}" alt="{{ data.image.alt_text|default:data.image.title }}" loading="lazy" decoding="async"{% if data.image.width and data.image.height %} width="{{ data.image.width }}" height="{{ data.image.height }}"{% endif %}>
+    {% elif data.video %}
+    <video controls playsinline preload="metadata" aria-label="{{ data.media_label }}"{% if data.poster %} poster="{{ data.poster.url }}"{% endif %}>
+      <source src="{{ data.video.url }}" type="{{ data.video.mime_type|default:'video/mp4' }}">
+      Your browser does not support video playback. <a href="{{ data.video.url }}">Download the video</a>.
+    </video>
+    {% elif data.video_url %}
+    <video controls playsinline preload="metadata" aria-label="{{ data.media_label }}" src="{{ data.video_url }}"{% if data.poster %} poster="{{ data.poster.url }}"{% endif %}>
+      Your browser does not support video playback. <a href="{{ data.video_url }}">Download the video</a>.
+    </video>
+    {% elif data.youtube_id %}
+    <button type="button" class="content-media-play" data-text-video-youtube="{{ data.youtube_id }}" data-video-title="{{ data.media_label }}" aria-label="Play video: {{ data.media_label }}">
+      <img src="{% if data.poster %}{{ data.poster.url }}{% else %}https://i.ytimg.com/vi/{{ data.youtube_id }}/hqdefault.jpg{% endif %}" alt="" loading="lazy">
+      <span aria-hidden="true"><i class="bi bi-play-fill"></i></span>
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>

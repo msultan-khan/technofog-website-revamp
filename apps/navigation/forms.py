@@ -17,7 +17,8 @@ class NavigationMenuForm(StyledModelForm):
 class NavigationItemForm(StyledModelForm):
     class Meta:
         model = NavigationItem
-        fields = ["label", "link_type", "page", "content_type", "category", "item", "url", "parent", "position", "auto_children",
+        fields = ["label", "description", "mega_feature_title", "mega_feature_text", "mega_feature_button_label", "mega_feature_button_url",
+                  "link_type", "page", "content_type", "category", "item", "url", "parent", "position", "auto_children",
                   "is_visible", "open_in_new_tab", "icon", "is_button"]
         widgets = {"position": forms.NumberInput(attrs={"style": "max-width:90px"})}
 
@@ -34,6 +35,17 @@ class NavigationItemForm(StyledModelForm):
         self.fields["item"].label_from_instance = lambda i: f"{i.content_type.singular_name}: {i.title}"
         for f in ("page", "content_type", "category", "item", "parent"):
             self.fields[f].required = False
+        self.fields["label"].label = "Heading (label)"
+        self.fields["label"].help_text = "Text shown in the header or mega menu. Leave empty to use the linked item/category name."
+        self.fields["description"].label = "Mega menu description"
+        self.fields["description"].help_text = "Child items: the short text shown under this heading in the mega menu."
+        self.fields["mega_feature_title"].label = "Promo card heading (right column)"
+        self.fields["mega_feature_title"].help_text = "Top-level item only. Heading for the colored card in the mega menu's right column."
+        self.fields["mega_feature_text"].label = "Promo card text"
+        self.fields["mega_feature_text"].help_text = "Top-level item only. Short text inside the promo card."
+        self.fields["mega_feature_button_label"].label = "Promo card button text"
+        self.fields["mega_feature_button_url"].label = "Promo card button link"
+        self.fields["parent"].help_text = "Leave empty for a top-level header item. Choose a top-level item to place this item inside its mega menu."
 
 
 class _ItemFormSetBase(forms.BaseInlineFormSet):

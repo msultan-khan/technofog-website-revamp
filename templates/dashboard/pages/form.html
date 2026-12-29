@@ -6,8 +6,8 @@
     {% if page.pk %}<p class="page-subtitle"><span class="badge text-bg-{% if page.status == 'published' %}success{% else %}secondary{% endif %}">{{ page.get_status_display }}</span> <a class="ms-2" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener">{{ page.get_absolute_url }}</a></p>{% endif %}</div>
   {% if page.pk %}<div class="d-flex gap-2">
     <a class="btn btn-outline-secondary" href="{% url 'pages:preview' page.pk %}" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i>Preview</a>
-    {% if page.use_custom_sections or page.is_homepage %}<a class="btn btn-primary" href="{% url 'pages:builder' page.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit sections</a>
-    {% elif page.template and perms.core.manage_templates %}<a class="btn btn-outline-primary" href="{% url 'templates_manager:builder' page.template.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit template</a>{% endif %}
+    <a class="btn btn-primary" href="{% url 'pages:builder' page.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit sections</a>
+    {% if not page.use_custom_sections and not page.is_homepage and page.template and perms.core.manage_templates %}<a class="btn btn-outline-primary" href="{% url 'templates_manager:builder' page.template.pk %}"><i class="bi bi-layout-wtf me-1"></i>Edit template</a>{% endif %}
     <a class="btn btn-light" href="{% url 'pages:revisions' page.pk %}"><i class="bi bi-clock-history"></i><span class="visually-hidden">Revisions</span></a>
   </div>{% endif %}
 </div>

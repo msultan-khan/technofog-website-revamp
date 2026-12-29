@@ -7,6 +7,7 @@
   {% if object.pk %}<div class="d-flex gap-2">
     <a class="btn btn-outline-secondary" href="{% url 'cms:items' object.slug %}"><i class="bi bi-collection me-1"></i>Records</a>
     {% if object.is_public %}<a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>View</a>{% endif %}
+    {% if object.slug == "services" %}<a class="btn btn-outline-secondary" href="{% url 'pages:services_page' %}"><i class="bi bi-grid me-1"></i>Services Page</a>{% endif %}
     {% if not object.is_system %}<form method="post" action="{% url 'cms:type_delete' object.pk %}" data-confirm="Delete the content type {{ object.plural_name }}? Only possible when it has no records." data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form>{% endif %}
   </div>{% endif %}
 </div>

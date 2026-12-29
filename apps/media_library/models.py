@@ -1,3 +1,4 @@
+import mimetypes
 import os
 import uuid
 from io import BytesIO
@@ -10,9 +11,18 @@ from django.utils import timezone
 from django.utils.text import get_valid_filename, slugify
 
 IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp"}
+VIDEO_EXTENSIONS = {"mp4", "webm"}
 DOCUMENT_EXTENSIONS = {"pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv"}
-ALLOWED_EXTENSIONS = IMAGE_EXTENSIONS | DOCUMENT_EXTENSIONS
+ALLOWED_EXTENSIONS = IMAGE_EXTENSIONS | DOCUMENT_EXTENSIONS | VIDEO_EXTENSIONS
 THUMB_SIZE = (480, 480)
+
+
+def kind_for_extension(ext):
+    if ext in IMAGE_EXTENSIONS:
+        return "image"
+    if ext in VIDEO_EXTENSIONS:
+        return "video"
+    return "document"
 
 
 def upload_path(instance, filename):
@@ -31,7 +41,7 @@ def validate_upload(file):
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
     if ext not in ALLOWED_EXTENSIONS:
         raise ValidationError(f"Files of type .{ext or '?'} are not allowed. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}.")
-    limit_mb = settings.MEDIA_MAX_UPLOAD_MB
+    limit_mb = getattr(settings, "VIDEO_MAX_UPLOAD_MB", settings.MEDIA_MAX_UPLOAD_MB) if ext in VIDEO_EXTENSIONS else settings.MEDIA_MAX_UPLOAD_MB
     if file.size > limit_mb * 1024 * 1024:
         raise ValidationError(f"Files must be {limit_mb} MB or smaller.")
     if ext in IMAGE_EXTENSIONS:
@@ -52,6 +62,7 @@ def validate_upload(file):
 class MediaAsset(models.Model):
     class Kind(models.TextChoices):
         IMAGE = "image", "Image"
+        VIDEO = "video", "Video"
         DOCUMENT = "document", "Document"
 
     file = models.FileField(upload_to=upload_path, max_length=255)
@@ -94,12 +105,16 @@ class MediaAsset(models.Model):
     def is_image(self):
         return self.kind == self.Kind.IMAGE
 
+    @property
+    def is_video(self):
+        return self.kind == self.Kind.VIDEO
+
     def ingest(self, uploaded):
         """Validate an uploaded file and fill metadata. Call before save()."""
         ext = validate_upload(uploaded)
-        self.kind = self.Kind.IMAGE if ext in IMAGE_EXTENSIONS else self.Kind.DOCUMENT
+        self.kind = kind_for_extension(ext)
         self.original_name = get_valid_filename(os.path.basename(uploaded.name))[:255]
-        self.mime_type = getattr(uploaded, "content_type", "") or ""
+        self.mime_type = getattr(uploaded, "content_type", "") or mimetypes.guess_type(self.original_name)[0] or ""
         self.size = uploaded.size
         if not self.title:
             self.title = os.path.splitext(self.original_name)[0].replace("-", " ").replace("_", " ")[:200] or "Untitled"

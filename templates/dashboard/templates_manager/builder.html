@@ -15,6 +15,7 @@
     <button class="btn btn-success" type="button" data-action="publish"><i class="bi bi-send me-1"></i>Publish</button>
   </div>
 </div>
+{% if target.inherits_template %}<div class="alert alert-info py-2 small">This page currently uses its template's sections. Publishing here gives this page its own independent copy of these sections.</div>{% endif %}
 <div class="alert alert-warning py-2 small{% if not builder_data.warnings %} d-none{% endif %}" data-warnings>{% for w in builder_data.warnings %}<div>{{ w }}</div>{% endfor %}</div>
 {% endblock %}
 {% block content %}
@@ -42,4 +43,4 @@
 <form method="post" action="{{ target.urls.preview }}" target="builder-preview" class="d-none" data-preview-form>{% csrf_token %}<input type="hidden" name="config"><input type="hidden" name="sample"></form>
 {{ builder_data|json_script:"builder-data" }}
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/builder.js' %}"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/builder.js' %}?v=service-groups-edit-2"></script>{% endblock %}

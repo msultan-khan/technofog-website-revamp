@@ -1,0 +1,27 @@
+{% if data.groups %}
+{% if s.heading or s.subtitle or s.description %}{% include "frontend/partials/heading.html" %}{% endif %}
+<div class="service-groups">
+  {% for group in data.groups %}
+  <section class="service-group">
+    {% if group.title or group.description %}
+    <div class="service-group-head">
+      {% if group.title %}<h2 class="service-group-title">{% if group.url %}<a href="{{ group.url }}">{{ group.title }}</a>{% else %}{{ group.title }}{% endif %}</h2>{% endif %}
+      {% if group.description %}<p class="service-group-text">{{ group.description|linebreaksbr }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if group.items %}
+    <div class="service-step-grid service-step-cols-{{ s.columns|default:'3' }}{% if s.staggered == False %} service-step-flat{% endif %}">
+      {% for item in group.items %}
+      {% if item.url %}<a class="service-step-card" href="{{ item.url }}">{% else %}<div class="service-step-card">{% endif %}
+        {% if item.image %}<img class="service-step-image" src="{{ item.image.url }}" alt="{{ item.image.alt_text }}" loading="lazy">
+        {% else %}<span class="service-step-icon" aria-hidden="true"><i class="bi bi-{{ item.icon }}"></i></span>{% endif %}
+        {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+        {% if item.text %}<p>{{ item.text|linebreaksbr }}</p>{% endif %}
+      {% if item.url %}<span class="service-step-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>{% else %}</div>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endif %}

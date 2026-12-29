@@ -1,0 +1,18 @@
+{% load site_tags %}
+{% if s.heading or s.description %}
+<div class="heading-text-split" style="--heading-text-pad-top:{{ s.padding_top }}px;--heading-text-pad-bottom:{{ s.padding_bottom }}px">
+  <div class="row align-items-start g-4 g-lg-5">
+    {% if s.heading %}
+    <div class="{% if s.description %}col-12 col-md-6{% else %}col-12{% endif %}">
+      {% if s.subtitle %}<span class="eyebrow d-block mb-2">{{ s.subtitle }}</span>{% endif %}
+      {% htag s.heading_element s.heading "section-title" "h2 section-title" %}
+    </div>
+    {% endif %}
+    {% if s.description %}
+    <div class="{% if s.heading %}col-12 col-md-6{% else %}col-12{% endif %}">
+      <div class="heading-text-copy">{{ s.description|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

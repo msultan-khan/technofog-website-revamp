@@ -9,6 +9,13 @@
   const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
   let config = JSON.parse(JSON.stringify(DATA.config || { sections: [] }));
   config.sections = (config.sections || []).filter((s) => REG[s.type]);
+  config.sections.forEach((sec) => {
+    const spec = REG[sec.type];
+    sec.settings = sec.settings || {};
+    spec.settings.forEach((st) => {
+      if (sec.settings[st.key] === undefined) sec.settings[st.key] = JSON.parse(JSON.stringify(st.default));
+    });
+  });
   let selected = config.sections.length ? 0 : -1;
   let dirty = false;
 
@@ -35,6 +42,7 @@
   function uid() { return "s" + Math.random().toString(36).slice(2, 8); }
   function summary(sec) {
     const s = sec.settings || {};
+    if (sec.type === "service_groups") return s.heading || `${(s.groups || []).length} groups`;
     return s.heading || s.content_type || s.lead_form || (sec.bindings && sec.bindings.title ? `Title as ${sec.bindings.title.element.toUpperCase()}` : "") || "";
   }
 
@@ -117,6 +125,17 @@
     const s = sec.settings;
     const set = (v) => { s[st.key] = v; markDirty(); renderListLabels(); };
     const t = st.type;
+    if (t === "color") {
+      const input = el("input", { type: "color", class: "form-control form-control-color form-control-sm", value: s[st.key] || "#0B0F14", "aria-label": st.label, oninput: e => { set(e.target.value); } });
+      const swatches = el("div", { class: "d-flex flex-wrap gap-1 align-items-center" });
+      (st.choices || []).forEach(([value, label]) => swatches.append(el("button", {
+        type: "button", class: "btn btn-sm p-0 border rounded-circle", style: `width:22px;height:22px;background:${value}`,
+        title: `${label} ${value}`, "aria-label": `${st.label} ${label}`,
+        onclick: () => { input.value = value; set(value); }
+      })));
+      swatches.append(el("button", { type: "button", class: "btn btn-sm btn-light", onclick: () => { set(""); } }, "Default"));
+      return field(st.label, el("div", { class: "d-flex flex-column gap-2" }, input, swatches), st.help || "Select a palette color or a custom color.");
+    }
     if (t === "bool") {
       const id = "bb-" + Math.random().toString(36).slice(2, 8);
       return el("div", { class: "form-check form-switch mb-2" },
@@ -159,45 +178,173 @@
       return wrap;
     }
     if (t === "media") {
-      const preview = el("div", { class: "media-picker-preview" }, el("i", { class: "bi bi-image fs-4 text-muted" }));
+      const kind = st.media_kind || "image";
+      const icon = kind === "video" ? "bi-camera-video" : "bi-image";
+      const assetIcon = (a) => a.kind === "video" ? "bi-file-earmark-play" : "bi-file-earmark-text";
+      const preview = el("div", { class: "media-picker-preview" }, el("i", { class: `bi ${icon} fs-4 text-muted` }));
       const name = el("div", { class: "small mb-1", text: s[st.key] ? `Media #${s[st.key]}` : "None selected" });
-      return el("div", { class: "mb-3" }, el("div", { class: "form-label small fw-medium", text: st.label }),
+      const own = sec.type === "content_media";
+      return el("div", { class: "mb-3", role: own ? "group" : null, "aria-label": own ? st.label : null }, el("div", { class: "form-label small fw-medium", text: st.label }),
         el("div", { class: "d-flex gap-2 align-items-center" }, preview, el("div", {}, name,
-          el("button", { class: "btn btn-sm btn-outline-primary me-1", type: "button", onclick: () => window.MediaLibrary.open("image", (a) => {
-            set(a.id); name.textContent = a.title; preview.replaceChildren(el("img", { src: a.thumb, alt: "" }));
+          el("button", { class: "btn btn-sm btn-outline-primary me-1", type: "button", "aria-label": own ? `Choose ${st.label}` : null, onclick: () => window.MediaLibrary.open(kind, (a) => {
+            set(a.id); name.textContent = a.title;
+            preview.replaceChildren(a.thumb && a.kind !== "video" ? el("img", { src: a.thumb, alt: "" }) : el("i", { class: `bi ${assetIcon(a)} fs-4 text-muted` }));
           }) }, "Choose"),
-          el("button", { class: "btn btn-sm btn-light", type: "button", onclick: () => { set(null); name.textContent = "None selected"; preview.replaceChildren(el("i", { class: "bi bi-image fs-4 text-muted" })); } }, "Remove"))));
+          el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": own ? `Remove ${st.label}` : null, onclick: () => { set(null); name.textContent = "None selected"; preview.replaceChildren(el("i", { class: `bi ${icon} fs-4 text-muted` })); } }, "Remove"))),
+        st.help ? el("div", { class: "form-text", text: st.help }) : null);
     }
     if (t === "items") return repeater(st, sec);
+    if (t === "service_groups") return serviceGroups(st, sec);
     return null;
   }
 
   function repeater(st, sec) {
-    const wrap = el("div", { class: "mb-3" }, el("div", { class: "form-label small fw-medium", text: st.label }));
+    const iconList = st.columns.some((c) => c[2] === "icon_picker");
+    const wrap = el("div", { class: "mb-3", role: iconList ? "group" : null, "aria-label": iconList ? st.label : null }, el("div", { class: "form-label small fw-medium", text: st.label }));
     const rows = el("div");
+    const focusRow = (i, selector) => {
+      if (!iconList) return;
+      const target = rows.children[i] && rows.children[i].querySelector(selector);
+      if (target) target.focus();
+    };
     const draw = () => {
       rows.replaceChildren();
       (sec.settings[st.key] || []).forEach((row, i) => {
-        const box = el("div", { class: "repeater-row" });
+        const box = el("div", { class: "repeater-row", role: iconList ? "group" : null, "aria-label": iconList ? `${st.label} item ${i + 1}` : null });
         st.columns.forEach(([key, label, type]) => {
+          if (type === "icon_picker") {
+            const id = "bi-" + Math.random().toString(36).slice(2, 8);
+            const choices = [...st.choices];
+            if (row[key] && !choices.some(([v]) => v === row[key])) choices.push([row[key], row[key]]);
+            const preview = el("i", { class: `bi bi-${row[key] || "check2-circle"} fs-5 text-primary`, "aria-hidden": "true" });
+            const select = options(el("select", { class: "form-select form-select-sm", id, onchange: (e) => {
+              row[key] = e.target.value; preview.className = `bi bi-${row[key] || "check2-circle"} fs-5 text-primary`; markDirty();
+            } }), choices, row[key] || "check2-circle");
+            box.append(el("label", { class: "form-label small mb-0 mt-1 text-muted", for: id, text: label }),
+              el("div", { class: "d-flex align-items-center gap-2" }, preview, select));
+            return;
+          }
+          if (type === "media") {
+            const name = el("span", { class: "small", text: row[key] ? `Media #${row[key]}` : "None selected" });
+            box.append(el("label", { class: "form-label small mb-0 mt-1 text-muted", text: label }),
+              el("div", { class: "d-flex align-items-center gap-2" }, name,
+                el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => window.MediaLibrary.open("image", a => { row[key] = a.id; name.textContent = a.title; markDirty(); }) }, "Choose"),
+                el("button", { class: "btn btn-sm btn-light", type: "button", onclick: () => { row[key] = ""; name.textContent = "None selected"; markDirty(); } }, "Clear")));
+            return;
+          }
           const input = type === "textarea"
             ? el("textarea", { class: "form-control form-control-sm", rows: 2, oninput: (e) => { row[key] = e.target.value; markDirty(); } }, row[key] || "")
             : el("input", { class: "form-control form-control-sm", value: row[key] || "", placeholder: type === "icon" ? "e.g. lightning-charge" : "", oninput: (e) => { row[key] = e.target.value; markDirty(); } });
-          box.append(el("label", { class: "form-label small mb-0 mt-1 text-muted", text: label + (type === "icon" ? " (Bootstrap Icons name)" : "") }), input);
+          if (iconList) input.id = "br-" + Math.random().toString(36).slice(2, 8);
+          box.append(el("label", { class: "form-label small mb-0 mt-1 text-muted", for: iconList ? input.id : null, text: label + (type === "icon" ? " (Bootstrap Icons name)" : "") }), input);
         });
+        const moveRow = (d, selector) => {
+          const a = sec.settings[st.key]; const j = i + d;
+          if (j < 0 || j >= a.length) return;
+          [a[j], a[i]] = [a[i], a[j]]; markDirty(); draw(); focusRow(j, selector);
+        };
         box.append(el("div", { class: "d-flex gap-1 mt-2" },
-          el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": "Move up", onclick: () => { if (i) { const a = sec.settings[st.key]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; markDirty(); draw(); } } }, el("i", { class: "bi bi-arrow-up" })),
-          el("button", { class: "btn btn-sm btn-light text-danger ms-auto", type: "button", onclick: () => { sec.settings[st.key].splice(i, 1); markDirty(); draw(); } }, "Remove")));
+          el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": "Move up", "data-move": iconList ? "up" : null, onclick: () => moveRow(-1, "[data-move=up]") }, el("i", { class: "bi bi-arrow-up", "aria-hidden": iconList ? "true" : null })),
+          iconList ? el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": "Move down", "data-move": "down", onclick: () => moveRow(1, "[data-move=down]") }, el("i", { class: "bi bi-arrow-down", "aria-hidden": "true" })) : null,
+          el("button", { class: "btn btn-sm btn-light text-danger ms-auto", type: "button", "aria-label": iconList ? `Remove item ${i + 1}` : null, onclick: () => {
+            sec.settings[st.key].splice(i, 1); markDirty(); draw(); if (iconList) addBtn.focus();
+          } }, "Remove")));
         rows.append(box);
       });
     };
     draw();
-    wrap.append(rows, el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => {
+    const addBtn = el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => {
       const max = st.max || 50; sec.settings[st.key] = sec.settings[st.key] || [];
       if (sec.settings[st.key].length >= max) return;
-      sec.settings[st.key].push(Object.fromEntries(st.columns.map(([k]) => [k, ""]))); markDirty(); draw();
-    } }, el("i", { class: "bi bi-plus-lg me-1" }), "Add item"));
+      sec.settings[st.key].push(Object.fromEntries(st.columns.map(([k, , type]) => [k, type === "icon_picker" ? "check2-circle" : ""]))); markDirty(); draw();
+      focusRow(sec.settings[st.key].length - 1, "input");
+    } }, el("i", { class: "bi bi-plus-lg me-1", "aria-hidden": iconList ? "true" : null }), "Add item");
+    wrap.append(rows, addBtn);
+    if (iconList && st.help) wrap.append(el("div", { class: "form-text", text: st.help }));
     return wrap;
+  }
+
+  function serviceGroups(st, sec) {
+    const s = sec.settings;
+    s[st.key] = Array.isArray(s[st.key]) ? s[st.key] : [];
+    const open = new WeakSet();
+    const listId = "sg-icons-" + Math.random().toString(36).slice(2, 8);
+    const body = el("div");
+    const input = (obj, key, label, opts = {}) => {
+      const id = "sg-" + Math.random().toString(36).slice(2, 8);
+      const oninput = (e) => { obj[key] = e.target.value; markDirty(); if (opts.after) opts.after(e.target.value); };
+      const ctl = opts.area
+        ? el("textarea", { class: "form-control form-control-sm", id, rows: 2, oninput }, obj[key] || "")
+        : el("input", { class: "form-control form-control-sm", id, value: obj[key] || "", placeholder: opts.placeholder || "", list: opts.list || null, oninput });
+      return el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-0 text-muted", for: id, text: label }), opts.wrap ? opts.wrap(ctl) : ctl);
+    };
+    const actions = (arr, i, noun) => {
+      const move = (d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; markDirty(); draw(); };
+      return el("div", { class: "d-flex gap-1 mt-2" },
+        el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": `Move ${noun} up`, onclick: () => move(-1) }, el("i", { class: "bi bi-arrow-up", "aria-hidden": "true" })),
+        el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": `Move ${noun} down`, onclick: () => move(1) }, el("i", { class: "bi bi-arrow-down", "aria-hidden": "true" })),
+        el("button", { class: "btn btn-sm btn-light text-danger ms-auto", type: "button", onclick: () => {
+          if (noun === "group" && !window.confirm("Remove this group and its cards?")) return;
+          arr.splice(i, 1); markDirty(); draw();
+        } }, `Remove ${noun}`));
+    };
+    const fold = (obj, fallback, children) => {
+      const title = el("span", { text: obj.title || fallback });
+      const box = el("details", { class: "repeater-row", open: open.has(obj), ontoggle: (e) => { e.target.open ? open.add(obj) : open.delete(obj); } },
+        el("summary", { class: "small fw-medium" }, title), el("div", { class: "pt-2" }, children((v) => { title.textContent = v || fallback; }).flat()));
+      return box;
+    };
+    const cardBox = (cards, card, i) => fold(card, `Card ${i + 1}`, (rename) => {
+      const preview = el("i", { class: `bi bi-${card.icon || "layers"} fs-5 text-primary`, "aria-hidden": "true" });
+      const imageName = el("span", { class: "small", text: card.image ? `Media #${card.image}` : "None selected" });
+      return [
+        input(card, "title", "Card title", { after: rename }),
+        input(card, "text", "Card description", { area: true }),
+        input(card, "icon", "Icon (Bootstrap Icons name)", { list: listId, placeholder: "layers",
+          after: (v) => { preview.className = `bi bi-${v.trim().replace(/^bi-/, "") || "layers"} fs-5 text-primary`; },
+          wrap: (ctl) => el("div", { class: "d-flex align-items-center gap-2" }, preview, ctl) }),
+        el("div", { class: "mb-2" }, el("div", { class: "form-label small mb-1 text-muted", text: "Image (optional, replaces the icon)" }),
+          el("div", { class: "d-flex flex-wrap align-items-center gap-2" }, imageName,
+            el("button", { class: "btn btn-sm btn-outline-primary", type: "button", "aria-label": "Choose card image", onclick: () => window.MediaLibrary.open("image", (a) => { card.image = String(a.id); imageName.textContent = a.title; markDirty(); }) }, "Choose"),
+            el("button", { class: "btn btn-sm btn-light", type: "button", "aria-label": "Clear card image", onclick: () => { card.image = ""; imageName.textContent = "None selected"; markDirty(); } }, "Clear"))),
+        input(card, "url", "Card link (optional)", { placeholder: "/services/" }),
+        actions(cards, i, "card"),
+      ];
+    });
+    const groupBox = (group, i) => fold(group, `Group ${i + 1}`, (rename) => {
+      group.cards = Array.isArray(group.cards) ? group.cards : [];
+      return [
+        input(group, "title", "Group heading", { after: rename }),
+        input(group, "description", "Group description", { area: true }),
+        input(group, "url", "Group link (optional)", { placeholder: "/services/" }),
+        el("div", { class: "form-label small fw-medium mt-2 mb-1", text: `Cards (${group.cards.length})` }),
+        group.cards.map((card, j) => cardBox(group.cards, card, j)),
+        el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => {
+          if (group.cards.length >= 24) return;
+          const card = { icon: "layers", image: "", title: "", text: "", url: "" };
+          group.cards.push(card); open.add(card); markDirty(); draw();
+        } }, el("i", { class: "bi bi-plus-lg me-1", "aria-hidden": "true" }), "Add card"),
+        actions(s[st.key], i, "group"),
+      ];
+    });
+    const draw = () => body.replaceChildren(...s[st.key].map(groupBox));
+    draw();
+    const imported = L.service_groups || [];
+    return el("div", { class: "mb-3" },
+      el("div", { class: "form-label small fw-medium", text: st.label }),
+      el("datalist", { id: listId }, st.choices.map(([v, l]) => el("option", { value: v, label: l }))),
+      body,
+      el("div", { class: "d-flex flex-wrap gap-2" },
+        el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => {
+          if (s[st.key].length >= (st.max || 20)) return;
+          const group = { title: "", description: "", url: "", cards: [] };
+          s[st.key].push(group); open.add(group); markDirty(); draw();
+        } }, el("i", { class: "bi bi-plus-lg me-1", "aria-hidden": "true" }), "Add group"),
+        imported.length ? el("button", { class: "btn btn-sm btn-light", type: "button", onclick: () => {
+          if (s[st.key].length && !window.confirm("Replace these groups with the current services?")) return;
+          s[st.key] = JSON.parse(JSON.stringify(imported)); markDirty(); draw();
+        } }, "Load from services") : null),
+      el("div", { class: "form-text", text: "Open a group or card to edit it. This content is saved with this widget only." }));
   }
 
   function bindingsPanel(spec, sec) {
@@ -227,11 +374,19 @@
     settingsEl.append(el("p", { class: "small text-muted", text: spec.description }));
     if (spec.slots.length) settingsEl.append(bindingsPanel(spec, sec));
     let group = null;
+    const conditional = [];
+    const syncConditional = () => conditional.forEach(([st, c]) => {
+      c.hidden = !st.show_if.values.includes(String(sec.settings[st.show_if.key]));
+    });
     spec.settings.forEach((st) => {
       if (st.group !== group) { group = st.group; settingsEl.append(el("div", { class: "settings-group", text: group })); }
       const c = control(st, sec);
-      if (c) settingsEl.append(c);
+      if (!c) return;
+      settingsEl.append(c);
+      if (st.show_if && st.show_if.key) conditional.push([st, c]);
+      if (spec.settings.some((o) => o.show_if && o.show_if.key === st.key)) c.addEventListener("change", syncConditional);
     });
+    syncConditional();
   }
   function renderListLabels() {
     listEl.querySelectorAll(".section-row").forEach((row) => {

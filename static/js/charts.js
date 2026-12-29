@@ -1,5 +1,6 @@
-// Dashboard charts (Chart.js, vendored). Data comes from a json_script tag rendered by the server.
-(function () {
+
+
+p(function () {
   "use strict";
   const node = document.getElementById("chart-data");
   if (!node || !window.Chart) return;

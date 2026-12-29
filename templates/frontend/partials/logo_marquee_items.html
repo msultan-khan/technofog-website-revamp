@@ -1,0 +1,8 @@
+<div class="logo-marquee-group"{% if duplicate %} aria-hidden="true"{% endif %}>
+  {% for logo in data.items %}
+  <div class="logo-marquee-item"{% if logo.repeated %} aria-hidden="true"{% endif %}>
+    {% if logo.image %}<img src="{{ logo.image.url }}" alt="{{ logo.name }}" loading="lazy">
+    {% else %}<span>{{ logo.name }}</span>{% endif %}
+  </div>
+  {% endfor %}
+</div>

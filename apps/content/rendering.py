@@ -68,6 +68,11 @@ def render_target(request, *, kind, config, subject, breadcrumbs, item=None, pag
     rc = RenderContext(request=request, kind=kind, subject=subject, item=item, page=page, category=category,
                        content_type=content_type, page_obj=page_obj, preview=preview, breadcrumbs=breadcrumbs)
     sections = render_sections(config, rc)
+    first = sections["main"][0] if sections["main"] else None
+    has_hero_media = bool(first and first["type"] == "hero" and (
+        first["data"].get("video") or first["data"].get("video_url") or first["data"].get("youtube_id")
+        or first["s"].get("background") in ("dark", "primary")
+        or (first["data"].get("image") and first["s"].get("image_position") == "background")))
     seo = build_seo(request, obj=seo_obj, title=subject.get("title", ""), description=subject.get("summary") or subject.get("body", ""),
                     image=subject.get("image"), kind=kind, breadcrumbs=breadcrumbs, item=item, preview=preview,
                     extra_jsonld=rc.jsonld)
@@ -76,7 +81,8 @@ def render_target(request, *, kind, config, subject, breadcrumbs, item=None, pag
     if not preview and record:
         record_view(request, kind, item=item, page=page)
     context = {"sections": sections, "seo": seo, "subject": subject, "kind": kind, "item": item, "page": page,
-               "category": category, "content_type": content_type, "preview": preview, "breadcrumbs": breadcrumbs}
+               "category": category, "content_type": content_type, "preview": preview, "breadcrumbs": breadcrumbs,
+               "has_hero_media": has_hero_media}
     response = render(request, "frontend/render.html", context, status=status)
     if preview:
         response["X-Robots-Tag"] = "noindex, nofollow"

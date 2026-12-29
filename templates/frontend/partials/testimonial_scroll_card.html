@@ -1,0 +1,23 @@
+{% load site_tags static %}
+<figure class="testimonial-card testimonial-scroll-card testimonial-result-card mb-0">
+  <div class="testimonial-image-frame">
+  {% if it.featured_image %}
+  <img class="testimonial-scroll-image" src="{{ it.featured_image.thumb_url }}" alt="{{ it.featured_image.alt_text|default:it.data.company|default:it.title }}" loading="lazy" width="640" height="400">
+  {% elif forloop.counter0|divisibleby:"3" %}
+  <img class="testimonial-scroll-image" src="{% static 'images/testimonial-art-1.svg' %}" alt="" loading="lazy" width="640" height="400">
+  {% elif forloop.counter0|add:"1"|divisibleby:"3" %}
+  <img class="testimonial-scroll-image" src="{% static 'images/testimonial-art-3.svg' %}" alt="" loading="lazy" width="640" height="400">
+  {% else %}
+  <img class="testimonial-scroll-image" src="{% static 'images/testimonial-art-2.svg' %}" alt="" loading="lazy" width="640" height="400">
+  {% endif %}
+  </div>
+  <div class="testimonial-scroll-card-body">
+    <h3 class="testimonial-result-title">{{ it.data.company|default:it.title }}</h3>
+    <blockquote>{{ it.data.quote|default:it.summary|default:it.excerpt }}</blockquote>
+    <figcaption class="testimonial-result-meta">
+      {% if it.data.person_name %}<span>{{ it.data.person_name }}</span>{% endif %}
+      {% if it.data.person_name and it.data.person_title %}<span class="testimonial-result-dot" aria-hidden="true"></span>{% endif %}
+      {% if it.data.person_title %}<span>{{ it.data.person_title }}</span>{% endif %}
+    </figcaption>
+  </div>
+</figure>

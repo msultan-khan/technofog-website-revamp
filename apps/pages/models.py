@@ -78,7 +78,13 @@ class DynamicPage(PublishableModel, SEOFieldsMixin, BuilderConfigMixin):
                 child.save()
 
     def get_absolute_url(self):
-        return "/" if self.is_homepage else f"/{self.full_path}/"
+        if self.is_homepage:
+            return "/"
+        if self.pk:
+            ct = self.listing_for_types.first()
+            if ct:
+                return ct.get_absolute_url()
+        return f"/{self.full_path}/"
 
     def active_config(self, draft=False):
         if self.use_custom_sections or self.is_homepage:

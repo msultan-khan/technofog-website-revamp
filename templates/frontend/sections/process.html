@@ -1,8 +1,33 @@
 {% include "frontend/partials/heading.html" %}
 {% if data.items %}
-<ol class="list-unstyled row g-4 process-steps{% if s.layout == 'vertical' %} process-vertical{% endif %} mb-0">
+{% if s.layout == 'vertical' %}
+<ol class="list-unstyled process-steps process-vertical process-vertical-cols-{{ s.columns|default:'1' }} mb-0">
   {% for it in data.items %}
-  <li class="{% if s.layout == 'vertical' %}col-12{% else %}col-md-6 col-lg{% endif %}"><div class="process-step reveal"><span class="step-num">{{ forloop.counter }}</span><div><h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}</div></div></li>
+  <li>
+    <div class="process-step reveal">
+      <span class="step-num">{{ forloop.counter }}</span>
+      <div>
+        <h3>{{ it.title }}</h3>
+        {% if it.text %}<p>{{ it.text }}</p>{% endif %}
+      </div>
+    </div>
+  </li>
   {% endfor %}
 </ol>
+{% else %}
+<ol class="list-unstyled row g-4 process-steps mb-0">
+  {% for it in data.items %}
+  <li class="{% if s.columns == '1' %}col-12{% elif s.columns == '2' %}col-12 col-md-6{% elif s.columns == '3' %}col-12 col-md-6 col-lg-4{% else %}col-12 col-md-6 col-lg-3{% endif %}">
+    <div class="process-step reveal">
+      <span class="step-num">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</span>
+      <span class="process-progress-line" aria-hidden="true"></span>
+      <div>
+        <h3>{{ it.title }}</h3>
+        {% if it.text %}<p>{{ it.text }}</p>{% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
 {% endif %}

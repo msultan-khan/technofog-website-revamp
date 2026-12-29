@@ -18,8 +18,9 @@
   <link rel="preload" href="{% static 'vendor/inter/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
-  <style>:root{--brand:{{ site.primary_color }};--brand-rgb:{{ site.primary_color|hex_rgb }};--accent:{{ site.secondary_color }};--dark:{{ site.dark_color }};{% if site.font_family == "poppins" %}--font:"Poppins",system-ui,sans-serif;{% endif %}}</style>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=case-study-2col-step-1">
+  <style>:root{--brand:{{ site.primary_color }};--brand-rgb:{{ site.primary_color|hex_rgb }};--accent:{{ site.secondary_color }};--dark:{{ site.dark_color }};--header-bg-rgb:{{ site.header_background_color|default:"#FFFFFF"|hex_rgb }};--header-text:{{ site.header_text_color|default:"#111827" }};--header-transparent-text:{{ site.header_transparent_text_color|default:"#FFFFFF" }};--header-hover:{{ site.header_hover_color|default:"#28A349" }};
+{% if site.font_family == "poppins" %}--font:"Poppins",system-ui,sans-serif;{% endif %}}</style>
   {{ seo.jsonld }}
   {% if site.ga4_measurement_id and not preview %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga4_measurement_id }}"></script>
@@ -27,7 +28,7 @@
   {% endif %}
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}{% if site.header_style == 'transparent' %} header-transparent{% endif %}{% if has_hero_media %} has-hero-media{% endif %}">
 <a class="skip-link" href="#main">Skip to content</a>
 {% if preview %}<div class="preview-banner" role="status"><i class="bi bi-eye me-1"></i>Preview. Visitors see the published version; this page is not indexed.</div>{% endif %}
 {% include "frontend/partials/header.html" %}
@@ -45,7 +46,7 @@
 </div>
 {% endif %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'js/site.js' %}"></script>
+<script src="{% static 'js/site.js' %}?v=footer-logo-social"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

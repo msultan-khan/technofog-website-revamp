@@ -27,6 +27,7 @@ class StyledForm(BootstrapFormMixin, forms.Form):
 class SiteSettingsForm(StyledModelForm):
     logo = media_field()
     logo_dark = media_field(label="Logo for dark backgrounds")
+    footer_logo = media_field(label="Footer logo", help_text="Shown at the top of the footer. Leave empty to use the dark-background logo.")
     favicon = media_field(help_text="Square PNG, at least 64 x 64 pixels.")
 
     class Meta:
@@ -36,6 +37,10 @@ class SiteSettingsForm(StyledModelForm):
             "primary_color": forms.TextInput(attrs={"type": "color"}),
             "secondary_color": forms.TextInput(attrs={"type": "color"}),
             "dark_color": forms.TextInput(attrs={"type": "color"}),
+            "header_background_color": forms.TextInput(attrs={"type": "color"}),
+            "header_text_color": forms.TextInput(attrs={"type": "color"}),
+            "header_transparent_text_color": forms.TextInput(attrs={"type": "color"}),
+            "header_hover_color": forms.TextInput(attrs={"type": "color"}),
             "address": forms.Textarea(attrs={"rows": 3}),
             "footer_about": forms.Textarea(attrs={"rows": 3}),
             "lead_notification_emails": forms.Textarea(attrs={"rows": 3}),
@@ -43,9 +48,12 @@ class SiteSettingsForm(StyledModelForm):
 
     FIELDSETS = [
         ("Brand", ["site_name", "tagline", "logo", "logo_dark", "favicon", "primary_color", "secondary_color", "dark_color", "font_family"]),
+        ("Header", ["header_style", "header_background_color", "header_text_color", "header_transparent_text_color", "header_hover_color",
+                    "header_cta_label", "header_cta_url", "header_show_search",
+                    "header_language_enabled", "header_language_label", "header_language_second_name", "header_language_second_label", "header_language_second_url"]),
+        ("Footer", ["footer_logo", "copyright_text"]),
         ("Contact details", ["contact_email", "contact_phone", "address", "business_hours"]),
         ("Social profiles", ["linkedin_url", "x_url", "facebook_url", "youtube_url", "instagram_url"]),
-        ("Header and footer", ["header_cta_label", "header_cta_url", "footer_about", "copyright_text"]),
         ("Comments", ["comments_enabled", "comments_require_approval"]),
         ("Leads", ["lead_notification_emails"]),
         ("Analytics", ["first_party_analytics", "ga4_measurement_id"]),

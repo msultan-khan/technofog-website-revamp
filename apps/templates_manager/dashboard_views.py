@@ -39,8 +39,15 @@ class Target:
     def validate(self, config):
         return validate_config(config, self.kind, [k for k, _ in self.sources])
 
+    @property
+    def inherits_template(self):
+        return self.is_page and not (self.obj.use_custom_sections or self.obj.is_homepage)
+
     def publish(self, user, config):
         if self.is_page:
+            if self.inherits_template:
+                self.obj.use_custom_sections = True
+                self.obj.save(update_fields=["use_custom_sections"])
             self.obj.publish_config(user, config)
             PageRevision.objects.create(page=self.obj, snapshot=self.obj.snapshot(), created_by=user, note=f"Sections published (v{self.obj.config_version})")
         else:
@@ -75,10 +82,15 @@ def template_target(tpl):
 
 
 def page_target(page):
+    from apps.pages.listing_pages import listing_content_type
+
     kind = "homepage" if page.is_homepage else "page"
+    listing_type = listing_content_type(page)
     urls = {"save": reverse("pages:builder_save", args=[page.pk]), "preview": reverse("pages:builder_preview", args=[page.pk]),
-            "back": reverse("pages:list"), "settings": reverse("pages:edit", args=[page.pk]), "revisions": reverse("pages:revisions", args=[page.pk])}
-    return Target(page, kind, None, f"{page.title} (page sections)", urls, is_page=True)
+            "back": reverse("pages:services_page") if listing_type else reverse("pages:list"),
+            "settings": reverse("pages:edit", args=[page.pk]), "revisions": reverse("pages:revisions", args=[page.pk])}
+    label = f"{page.title} (services page)" if listing_type else f"{page.title} (page sections)"
+    return Target(page, kind, listing_type, label, urls, is_page=True)
 
 
 def builder_lookups(target):
@@ -93,15 +105,39 @@ def builder_lookups(target):
     }
 
 
+def _editable_service_groups(config, target, lookups):
+    """Open automatic service groups as editable content that belongs to this page."""
+    from copy import deepcopy
+
+    from .engine import service_groups_snapshot
+
+    config = deepcopy(config)
+    lookups["service_groups"] = service_groups_snapshot({"content_type": "services", "sort": "position", "limit": 12}, target.content_type)
+    for section in config.get("sections", []):
+        if section.get("type") != "service_groups":
+            continue
+        settings = section.setdefault("settings", {})
+        if settings.get("groups_source") != "manual":
+            settings["groups"] = service_groups_snapshot(settings, target.content_type)
+            settings["groups_source"] = "manual"
+    return config
+
+
 def render_builder(request, target):
     obj = target.obj
     config = obj.draft_config if (obj.draft_config or {}).get("sections") else obj.published_config
+    if target.inherits_template and not ((obj.draft_config or {}).get("sections") and obj.has_unpublished_changes):
+        from apps.content.rendering import config_for
+
+        config = config_for(obj.template, target.kind)
     if not (config or {}).get("sections"):
         from .defaults import fallback_config
 
         config = fallback_config(target.kind, target.content_type.slug if target.content_type else "")
+    lookups = builder_lookups(target)
+    config = _editable_service_groups(config, target, lookups)
     data = {
-        "config": config, "registry": registry_for_builder(target.kind), "lookups": builder_lookups(target), "urls": target.urls,
+        "config": config, "registry": registry_for_builder(target.kind), "lookups": lookups, "urls": target.urls,
         "samples": target.samples(), "kind": target.kind, "warnings": seo_warnings(config),
         "unpublished": obj.has_unpublished_changes, "version": obj.config_version,
     }

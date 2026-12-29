@@ -124,9 +124,37 @@ class SiteSettings(SingletonModel):
     youtube_url = models.URLField(blank=True)
     instagram_url = models.URLField(blank=True)
     footer_about = models.TextField(blank=True, max_length=600)
+    footer_logo = models.ForeignKey("media_library.MediaAsset", null=True, blank=True, on_delete=models.SET_NULL, related_name="+", help_text="Logo shown at the top of the footer. Leave empty to use the dark-background logo.")
     copyright_text = models.CharField(max_length=200, blank=True, help_text="Leave empty for '© <year> <site name>. All rights reserved.'")
     header_cta_label = models.CharField(max_length=40, default="Book a Consultation", blank=True)
     header_cta_url = models.CharField(max_length=300, default="/consultation/", blank=True)
+    header_style = models.CharField(
+        max_length=14, default="solid", blank=True,
+        choices=[("solid", "Solid background"), ("transparent", "Transparent over hero, solid on scroll")],
+        help_text="Transparent mode overlays the header on a hero video or dark hero, then turns solid when the visitor scrolls.",
+    )
+    header_background_color = models.CharField(
+        max_length=7, default="#FFFFFF", blank=True, validators=[hex_color],
+        help_text="Header background in solid mode, and after scrolling in transparent mode.",
+    )
+    header_text_color = models.CharField(
+        max_length=7, default="#111827", blank=True, validators=[hex_color],
+        help_text="Brand and menu link colour on the solid header.",
+    )
+    header_transparent_text_color = models.CharField(
+        max_length=7, default="#FFFFFF", blank=True, validators=[hex_color],
+        help_text="Text colour while the transparent header sits over a hero video or dark hero.",
+    )
+    header_hover_color = models.CharField(
+        max_length=7, default="#28A349", blank=True, validators=[hex_color],
+        help_text="Colour of header links when hovered (default #28A349).",
+    )
+    header_show_search = models.BooleanField(default=True, help_text="Show the search icon in the header.")
+    header_language_enabled = models.BooleanField(default=True, help_text="Show the language switcher in the header.")
+    header_language_label = models.CharField(max_length=8, default="EN", blank=True, help_text="Current language code shown on the button, e.g. EN.")
+    header_language_second_name = models.CharField(max_length=40, default="Svenska", blank=True, help_text="Name of the second language in the dropdown.")
+    header_language_second_label = models.CharField(max_length=8, default="SV", blank=True, help_text="Short code of the second language, e.g. SV.")
+    header_language_second_url = models.CharField(max_length=200, default="/sv/", blank=True, help_text="Link for the second language, e.g. /sv/.")
     comments_enabled = models.BooleanField(default=True, help_text="Master switch for visitor comments.")
     comments_require_approval = models.BooleanField(default=True, help_text="Hold new comments until a moderator approves them.")
     lead_notification_emails = models.TextField(blank=True, help_text="One email per line. Receives every new lead unless a form sets its own list.")

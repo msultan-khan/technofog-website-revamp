@@ -1,0 +1,26 @@
+{% if data.items %}
+{% if s.heading or s.subtitle or s.description %}
+<div class="case-study-head">
+  <div>
+    {% if s.subtitle %}<span class="eyebrow">{{ s.subtitle }}</span>{% endif %}
+    {% if s.heading %}<h2 class="section-title">{{ s.heading }}</h2>{% endif %}
+  </div>
+  {% if s.description %}<p class="case-study-intro">{{ s.description }}</p>{% endif %}
+</div>
+{% endif %}
+<div class="case-study-grid case-study-cols-{{ s.columns|default:'3' }}">
+  {% for item in data.items %}
+  {% if item.url %}<a class="case-study-card" href="{{ item.url }}">{% else %}<div class="case-study-card">{% endif %}
+    {% if item.image %}
+    <img class="case-study-image" src="{{ item.image.url }}" alt="{{ item.image.alt_text|default:item.text }}" loading="lazy">
+    {% else %}
+    <span class="case-study-image case-study-image-empty" aria-hidden="true"></span>
+    {% endif %}
+    <span class="case-study-body">
+      {% if item.text %}<p class="case-study-text">{{ item.text }}</p>{% endif %}
+      <span class="case-study-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+    </span>
+  {% if item.url %}</a>{% else %}</div>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}

@@ -1,14 +1,33 @@
 {% load site_tags %}{% if data.items %}
+{% if s.layout == "scroll" %}
+<div class="testimonial-scroll testimonial-results" data-testimonial-scroll data-testimonial-mode="cards">
+  <div class="testimonial-scroll-sticky">
+    <div class="testimonial-scroll-header">
+      {% include "frontend/partials/heading.html" %}
+      <div class="testimonial-slider-actions">
+        <button type="button" data-testimonial-prev aria-label="Previous testimonials"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+        <button type="button" data-testimonial-next aria-label="Next testimonials"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="testimonial-scroll-track" data-scroll-track tabindex="0" role="region" aria-label="Testimonials">
+      {% for it in data.items %}
+      <div class="testimonial-scroll-item">{% include "frontend/partials/testimonial_scroll_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% else %}
 {% include "frontend/partials/heading.html" %}
 {% if s.layout == "carousel" and data.items|length > 1 %}
 <div id="tcar-{{ sid }}" class="carousel slide" data-bs-ride="false">
-  <div class="carousel-inner">{% for it in data.items %}<div class="carousel-item{% if forloop.first %} active{% endif %}"><div class="mx-auto" style="max-width:760px">{% include "frontend/partials/testimonial.html" %}</div></div>{% endfor %}</div>
+  <div class="carousel-inner">{% for it in data.items %}<div class="carousel-item{% if forloop.first %} active{% endif %}">{% include "frontend/partials/testimonial.html" %}</div>{% endfor %}</div>
   <div class="d-flex justify-content-center gap-2 mt-4">
     <button class="btn btn-outline-brand btn-sm" type="button" data-bs-target="#tcar-{{ sid }}" data-bs-slide="prev" aria-label="Previous"><i class="bi bi-arrow-left"></i></button>
     <button class="btn btn-outline-brand btn-sm" type="button" data-bs-target="#tcar-{{ sid }}" data-bs-slide="next" aria-label="Next"><i class="bi bi-arrow-right"></i></button>
   </div>
 </div>
 {% else %}
-<div class="row g-4">{% for it in data.items %}<div class="col-md-6 col-lg-4">{% include "frontend/partials/testimonial.html" %}</div>{% endfor %}</div>
+<div class="row g-4">{% for it in data.items %}<div class="col-md-6 col-lg-4">{% include "frontend/partials/testimonial_scroll_card.html" %}</div>{% endfor %}</div>
+{% endif %}
 {% endif %}
 {% endif %}

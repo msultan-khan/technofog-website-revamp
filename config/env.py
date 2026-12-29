@@ -44,6 +44,8 @@ def parse_database_url(url):
         if not path:
             raise ValueError("sqlite DATABASE_URL needs a file path")
         db_path = Path(path)
+        if path.startswith("/"):
+            return {"ENGINE": "django.db.backends.sqlite3", "NAME": path}
         if not db_path.is_absolute():
             db_path = BASE_DIR / db_path
         return {"ENGINE": "django.db.backends.sqlite3", "NAME": str(db_path)}
