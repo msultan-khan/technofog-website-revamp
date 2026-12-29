@@ -41,6 +41,10 @@ class DynamicPageForm(StyledModelForm):
         if self.instance.is_homepage:
             for name in ("slug", "parent", "template", "use_custom_sections"):
                 self.fields.pop(name, None)
+        elif self.instance.pk and self.instance.listing_for_types.exists():
+            for name in ("slug", "parent", "template", "use_custom_sections", "show_in_nav"):
+                self.fields.pop(name, None)
+            self.fields["title"].help_text = "This page is published at /services/. Service records and category pages stay on their own URLs."
 
     @property
     def fieldsets(self):

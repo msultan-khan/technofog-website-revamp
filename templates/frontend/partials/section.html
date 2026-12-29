@@ -1,4 +1,4 @@
-<section id="{{ section.s.anchor|default:section.id }}" class="{{ section.classes }}">
+<section id="{{ section.s.anchor|default:section.id }}" class="{{ section.classes }} {{ section.widget_classes }}"{% if section.widget_style %} style="{{ section.widget_style }}"{% endif %}{% if section.labelledby %} aria-labelledby="{{ section.labelledby }}"{% endif %}>
   <div class="{{ section.container }}">
     {% include section.template with s=section.s data=section.data sid=section.id %}
   </div>

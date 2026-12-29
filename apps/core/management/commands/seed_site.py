@@ -116,6 +116,9 @@ class Command(BaseCommand):
         if opts["demo"]:
             magnet = self.seed_demo()
         self.pages = self.seed_pages(images, magnet)
+        from apps.pages.listing_pages import ensure_services_listing_page
+
+        ensure_services_listing_page()
         self.seed_menus()
         from apps.navigation.menus import invalidate
 

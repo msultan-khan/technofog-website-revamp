@@ -13,6 +13,7 @@ from apps.dashboard.mixins import DashboardPermissionMixin
 from apps.templates_manager.dashboard_views import page_target, preview_from_request, render_builder, save_from_request
 
 from .forms import DynamicPageForm
+from .listing_pages import ensure_services_listing_page, listing_content_type
 from .models import DynamicPage, PageRevision
 
 
@@ -107,6 +108,9 @@ class PageDelete(DashDeleteView):
         if obj.is_homepage:
             messages.error(self.request, "The homepage cannot be deleted.")
             return False
+        if listing_content_type(obj):
+            messages.error(self.request, "The services page cannot be deleted.")
+            return False
         return True
 
 
@@ -114,19 +118,12 @@ class BuilderPerm(DashboardPermissionMixin):
     required_permissions = ("pages.change_dynamicpage",)
 
     def get_page(self, pk):
-        page = get_object_or_404(DynamicPage, pk=pk)
-        if not (page.use_custom_sections or page.is_homepage):
-            messages.info(self.request, "This page uses its template's sections. Switch on 'custom sections' to design it individually.")
-            return None
-        return page
+        return get_object_or_404(DynamicPage, pk=pk)
 
 
 class PageBuilder(BuilderPerm, View):
     def get(self, request, pk):
-        page = self.get_page(pk)
-        if page is None:
-            return redirect("pages:edit", pk=pk)
-        return render_builder(request, page_target(page))
+        return render_builder(request, page_target(self.get_page(pk)))
 
 
 class PageBuilderSave(BuilderPerm, View):
@@ -160,6 +157,17 @@ class HomepageBuilder(DashboardPermissionMixin, View):
         page = DynamicPage.objects.filter(is_homepage=True).first()
         if not page:
             page = DynamicPage.objects.create(title="Home", is_homepage=True, use_custom_sections=True, status=Status.DRAFT, created_by=request.user)
+        return redirect("pages:builder", pk=page.pk)
+
+
+class ServicesPageBuilder(DashboardPermissionMixin, View):
+    required_permissions = ("pages.change_dynamicpage",)
+
+    def get(self, request):
+        page = ensure_services_listing_page(request.user)
+        if page is None:
+            messages.error(request, "The Services content type is missing, so the services page cannot be opened.")
+            return redirect("pages:list")
         return redirect("pages:builder", pk=page.pk)
 
 

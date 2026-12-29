@@ -1,18 +1,43 @@
-{% load site_tags %}{% with img=data.image %}
-<div class="row align-items-center g-5{% if s.image_position == 'left' %} flex-lg-row-reverse{% endif %}"{% if img and s.image_position == 'background' %} style="background:url('{{ img.url }}') center/cover"{% endif %}>
-  <div class="{% if img and s.image_position != 'background' %}col-lg-6{% else %}col-lg-9{% if s.align == 'center' %} mx-auto{% endif %}{% endif %}">
+{% load site_tags %}{% with img=data.image video=data.video video_url=data.video_url youtube_id=data.youtube_id %}
+{% if video or video_url or youtube_id %}
+<div class="hero-media"{% if img %} style="background:url('{{ img.url }}') center/cover"{% endif %}>
+  {% if video %}
+  <video class="hero-media-video" autoplay muted loop playsinline preload="metadata"{% if img %} poster="{{ img.url }}"{% endif %}>
+    <source src="{{ video.url }}" type="{{ video.mime_type|default:'video/mp4' }}">
+  </video>
+  {% elif video_url %}
+  <video class="hero-media-video" autoplay muted loop playsinline preload="metadata"{% if img %} poster="{{ img.url }}"{% endif %} src="{{ video_url }}"></video>
+  {% elif youtube_id %}
+  <iframe class="hero-media-iframe" data-video-src="https://www.youtube-nocookie.com/embed/{{ youtube_id }}?autoplay=1&mute=1&loop=1&playlist={{ youtube_id }}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&fs=0&iv_load_policy=3" title="Background video" aria-hidden="true" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>
+  <a class="hero-mobile-video-link" href="https://www.youtube.com/watch?v={{ youtube_id }}" target="_blank" rel="noopener noreferrer">
+    <img src="{% if img %}{{ img.url }}{% else %}https://i.ytimg.com/vi/{{ youtube_id }}/hqdefault.jpg{% endif %}" alt="">
+    <span><i class="bi bi-play-fill" aria-hidden="true"></i> Watch video</span>
+  </a>
+  {% endif %}
+  <div class="hero-media-overlay hero-overlay-{{ s.video_overlay|default:'dark' }}"></div>
+</div>
+{% endif %}
+<div class="row align-items-center g-5{% if kind == 'homepage' %} home-hero-layout{% endif %}{% if img and not video and not video_url and not youtube_id and s.image_position == 'left' %} flex-lg-row-reverse{% endif %}">
+  <div class="{% if img and not video and not video_url and not youtube_id and s.image_position != 'background' and s.image_position != 'none' %}col-lg-6{% else %}col-lg-9{% if s.align == 'center' %} mx-auto{% endif %}{% endif %}">
     {% if s.badge %}<span class="hero-badge"><i class="bi bi-stars"></i>{{ s.badge }}</span>{% endif %}
     {% if s.subtitle %}<span class="eyebrow d-block">{{ s.subtitle }}</span>{% endif %}
     {% htag s.heading_element data.heading_text "display-hero mb-4" "display-hero mb-4" %}
     {% if s.description %}<p class="lead mb-4">{{ s.description }}</p>{% endif %}
     <div class="d-flex flex-wrap gap-3{% if s.align == 'center' %} justify-content-center{% endif %}">
-      {% if s.primary_label and s.primary_url %}<a href="{{ s.primary_url }}" class="btn btn-brand btn-lg">{{ s.primary_label }} <i class="bi bi-arrow-right ms-1"></i></a>{% endif %}
-      {% if s.secondary_label and s.secondary_url %}<a href="{{ s.secondary_url }}" class="btn {% if s.background == 'primary' or s.background == 'dark' %}btn-ghost-light{% else %}btn-outline-brand{% endif %} btn-lg">{{ s.secondary_label }}</a>{% endif %}
+      {% if s.primary_label and s.primary_url %}<a href="{{ s.primary_url }}" class="btn btn-brand btn-lg hero-primary-cta"{% if s.primary_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ s.primary_label }}{% if data.primary_icon %} <i class="bi bi-{{ data.primary_icon }}" aria-hidden="true"></i>{% endif %}</a>{% endif %}
+      {% if s.secondary_label and s.secondary_url %}<a href="{{ s.secondary_url }}" class="btn {% if s.background == 'primary' or s.background == 'dark' or video or video_url or youtube_id %}btn-ghost-light{% else %}btn-outline-brand{% endif %} btn-lg">{{ s.secondary_label }}</a>{% endif %}
     </div>
     {% if s.trust_items %}<ul class="trust-list{% if s.align == 'center' %} justify-content-center{% endif %}">{% for t in s.trust_items %}<li><i class="bi bi-check-circle-fill"></i>{{ t.text }}</li>{% endfor %}</ul>{% endif %}
   </div>
-  {% if img and s.image_position != 'background' %}
+  {% if img and not video and not video_url and not youtube_id and s.image_position != 'background' and s.image_position != 'none' %}
   <div class="col-lg-6"><img class="hero-image" src="{{ img.url }}" alt="{{ img.alt_text }}" width="{{ img.width|default:1200 }}" height="{{ img.height|default:960 }}" fetchpriority="high"></div>
   {% endif %}
 </div>
+{% if s.hero_stats %}
+<div class="hero-stats" aria-label="Key figures">
+  {% for stat in s.hero_stats %}{% if stat.value or stat.label %}
+  <div class="hero-stat"><div class="hero-stat-value">{{ stat.value }}</div><div class="hero-stat-label">{{ stat.label }}</div></div>
+  {% endif %}{% endfor %}
+</div>
+{% endif %}
 {% endwith %}

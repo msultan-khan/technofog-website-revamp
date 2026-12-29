@@ -4,7 +4,7 @@
 {% block content %}
 <div class="row g-3">
   <div class="col-lg-5"><div class="card"><div class="card-body text-center">
-    {% if asset.is_image %}<img src="{{ asset.url }}" alt="{{ asset.alt_text }}" class="img-fluid rounded">{% else %}<i class="bi bi-file-earmark-text display-1 text-muted"></i>{% endif %}
+    {% if asset.is_video %}<video src="{{ asset.url }}" controls muted playsinline class="img-fluid rounded"></video>{% elif asset.is_image %}<img src="{{ asset.url }}" alt="{{ asset.alt_text }}" class="img-fluid rounded">{% else %}<i class="bi bi-file-earmark-text display-1 text-muted"></i>{% endif %}
     <div class="input-group input-group-sm mt-3"><input class="form-control" value="{{ request.scheme }}://{{ request.get_host }}{{ asset.url }}" readonly aria-label="File URL"><a class="btn btn-outline-secondary" href="{{ asset.url }}" target="_blank" rel="noopener">Open</a></div>
   </div></div>
   <div class="card mt-3"><div class="card-header">Used in</div><ul class="list-group list-group-flush small">{% for kind, name in usage %}<li class="list-group-item">{{ kind }}: {{ name }}</li>{% empty %}<li class="list-group-item text-muted">Not referenced by any record (it may still be inside rich text or section settings).</li>{% endfor %}</ul></div>

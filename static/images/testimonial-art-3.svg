@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Abstract ascending blue forms">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0B0F14"/><stop offset="1" stop-color="#2A2F36"/></linearGradient>
+    <linearGradient id="face" x2="1" y2="1"><stop stop-color="#80C2FF"/><stop offset=".45" stop-color="#1E90FF"/><stop offset="1" stop-color="#104A87"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9BA3AF" stroke-opacity=".15"/></pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h640v400H0z"/><path fill="url(#grid)" d="M0 0h640v400H0z"/>
+  <g stroke="#65B2FF" stroke-width="1.5">
+    <path d="m145 246 48-23 55 25-49 24z" fill="#80C2FF"/><path d="m145 246 54 26v52l-54-26z" fill="url(#face)"/><path d="m199 272 49-24v52l-49 24z" fill="#104A87"/>
+    <path d="m246 190 48-23 55 25-49 24z" fill="#80C2FF"/><path d="m246 190 54 26v108l-54-26z" fill="url(#face)"/><path d="m300 216 49-24v108l-49 24z" fill="#104A87"/>
+    <path d="m347 124 48-23 55 25-49 24z" fill="#7ED321"/><path d="m347 124 54 26v174l-54-26z" fill="url(#face)"/><path d="m401 150 49-24v174l-49 24z" fill="#104A87"/>
+  </g>
+</svg>

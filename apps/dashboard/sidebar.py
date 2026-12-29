@@ -28,6 +28,7 @@ SIDEBAR = (
     Section("Website Management", (
         Item("Pages", "file-earmark-richtext", "pages:list", ("pages.view_dynamicpage",)),
         Item("Homepage Builder", "house-gear", "pages:homepage", ("pages.change_dynamicpage",)),
+        Item("Services Page", "grid", "pages:services_page", ("pages.change_dynamicpage",)),
         Item("Navigation", "menu-button-wide", "navigation:list", ("core.manage_navigation",)),
     )),
     Section("Content Management", dynamic="content_types"),

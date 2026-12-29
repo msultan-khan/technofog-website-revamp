@@ -8,6 +8,17 @@
   <div class="card mb-3"><div class="card-header">Menu</div><div class="card-body"><div class="row">{% for field in form %}<div class="col-md-4">{% include "dashboard/partials/field.html" %}</div>{% endfor %}</div></div></div>
   <div class="card mb-3"><div class="card-header">Menu items</div><div class="card-body">
     <p class="small text-muted">Set Link type, then choose the matching target (page, content type, category or record) or type a URL. Use Parent to nest an item and Position to order it.</p>
+    <div class="alert alert-light border small mb-3">
+      <strong>Kaise kaam karta hai:</strong>
+      <ul class="mb-0 ps-3">
+        <li><strong>Top-level item</strong> (Parent empty) = header ka main menu text (e.g. Services, Insights, About). Iska <em>Heading (label)</em> header me dikhta hai.</li>
+        <li>Jis top-level item ke children hain, us par click karne se <strong>mega menu</strong> khulta hai. Children rows me:
+          <em>Heading (label)</em> = mega menu item ka bara heading, aur <em>Mega menu description</em> = us heading ke neeche text.</li>
+        <li>Top-level item ke <em>Promo card heading / text / button</em> fields = mega menu ke right-side colored card me dikhte hain.</li>
+        <li>Content type item par "List categories automatically" on ho to categories khud children banki hai; unki description <strong>Categories</strong> section se aati hai.</li>
+        <li>Sirf child items ki <em>Mega menu description</em> fill karein — top-level item ki description mega menu me show nahi hoti.</li>
+      </ul>
+    </div>
     {% include "dashboard/partials/formset.html" with formset=formset add_label="Add menu item" %}
   </div></div>
   <div class="d-flex gap-2 sticky-actions"><button class="btn btn-primary">Save menu</button><a class="btn btn-light" href="{% url 'navigation:list' %}">Cancel</a>

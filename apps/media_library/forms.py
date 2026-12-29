@@ -23,7 +23,7 @@ class MultipleFileField(forms.FileField):
 
 
 class UploadForm(StyledForm):
-    files = MultipleFileField(label="Files", help_text="Images (JPG, PNG, GIF, WebP) or documents (PDF, Word, Excel, PowerPoint, TXT, CSV).")
+    files = MultipleFileField(label="Files", help_text="Images (JPG, PNG, GIF, WebP), videos (MP4, WebM) or documents (PDF, Word, Excel, PowerPoint, TXT, CSV).")
 
 
 class MediaEditForm(StyledModelForm):
@@ -47,9 +47,9 @@ class MediaEditForm(StyledModelForm):
     def clean_replace_with(self):
         f = self.cleaned_data.get("replace_with")
         if f:
-            from .models import IMAGE_EXTENSIONS, validate_upload
+            from .models import kind_for_extension, validate_upload
 
             ext = validate_upload(f)
-            if (ext in IMAGE_EXTENSIONS) != self.instance.is_image:
-                raise ValidationError("The replacement must be the same kind of file.")
+            if kind_for_extension(ext) != self.instance.kind:
+                raise ValidationError("The replacement must be the same kind of file (image, video or document).")
         return f

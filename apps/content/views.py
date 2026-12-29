@@ -5,7 +5,7 @@ Order: content type slug -> category path within it -> record slug -> dynamic pa
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
 from apps.categories.models import Category
@@ -77,14 +77,23 @@ def render_item(request, item, preview=False, config=None):
 
 
 def render_page(request, page, preview=False, config=None):
+    from apps.pages.listing_pages import listing_content_type
+
     kind = "homepage" if page.is_homepage else "page"
     if config is None:
         config = page.active_config(draft=preview)
         if not config or not config.get("sections"):
             config = config_for(page.template, kind, draft=preview)
-    crumbs = [("Home", None)] if page.is_homepage else page_crumbs(page)
+    listing_type = listing_content_type(page)
+    if page.is_homepage:
+        crumbs = [("Home", None)]
+    elif listing_type:
+        crumbs = type_crumbs(listing_type)
+        crumbs[-1] = (crumbs[-1][0], None)
+    else:
+        crumbs = page_crumbs(page)
     return render_target(request, kind=kind, config=config, subject=subject_for_page(page), breadcrumbs=crumbs, page=page,
-                         preview=preview, seo_obj=page)
+                         content_type=listing_type, preview=preview, seo_obj=page)
 
 
 @require_GET
@@ -100,10 +109,13 @@ def resolve(request, path):
     segments = [s for s in path.strip("/").split("/") if s]
     if not segments:
         return homepage(request)
-    ct = ContentTypeDefinition.objects.filter(slug=segments[0], is_public=True).first()
+    ct = ContentTypeDefinition.objects.filter(slug=segments[0], is_public=True).select_related("listing_page").first()
     if ct:
         rest = "/".join(segments[1:])
         if not rest:
+            page = DynamicPage.objects.filter(pk=ct.listing_page_id).select_related("featured_image", "template").first() if ct.listing_page_id else None
+            if page and page.is_live and (page.use_custom_sections or page.template_id):
+                return render_page(request, page)
             return render_listing(request, ct)
         category = Category.objects.filter(content_type=ct, path=rest, is_active=True).select_related("parent", "banner", "image").first()
         if category:
@@ -116,6 +128,9 @@ def resolve(request, path):
         raise Http404("Not found")
     page = DynamicPage.objects.filter(full_path="/".join(segments), status=Status.PUBLISHED, is_homepage=False).select_related("template", "featured_image", "parent").first()
     if page and page.is_live:
+        listing_type = page.listing_for_types.filter(is_public=True).first()
+        if listing_type:
+            return redirect(listing_type.get_absolute_url(), permanent=True)
         return render_page(request, page)
     raise Http404("Not found")
 

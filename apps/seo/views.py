@@ -23,7 +23,7 @@ def sitemap_entries():
     entries = []
     if seo.sitemap_include_pages:
         for p in DynamicPage.objects.filter(status=Status.PUBLISHED):
-            if p.is_live and not _noindex(p):
+            if p.is_live and not _noindex(p) and not p.listing_for_types.exists():
                 entries.append((p.get_absolute_url(), p.updated_at, "1.0" if p.is_homepage else "0.7"))
     types = list(ContentTypeDefinition.objects.filter(is_public=True))
     for ct in types:

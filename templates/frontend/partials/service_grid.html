@@ -1,0 +1,32 @@
+{% load site_tags %}
+<div class="service-grid">
+  <div class="service-grid-heading">
+    <span class="service-grid-marker" aria-hidden="true"><i class="bi bi-arrow-down-right"></i></span>
+    {% include "frontend/partials/heading.html" %}
+  </div>
+  <div class="row g-4 g-lg-5">
+    {% for item in data.items %}
+    <div class="{{ s.columns|col_class }}">
+      <article class="service-showcase-card{% if item.featured_image and s.show_image %} has-service-image{% endif %}">
+        {% if item.featured_image and s.show_image %}
+        <img class="service-showcase-image" src="{{ item.featured_image.thumb_url }}" alt="" loading="lazy">
+        {% else %}
+        <div class="service-showcase-art" aria-hidden="true">
+          <span class="service-showcase-orbit"></span>
+          <i class="bi bi-{{ item.data.icon|default:'layers' }}"></i>
+        </div>
+        {% endif %}
+        <span class="service-showcase-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+        <div class="service-showcase-content">
+          <h3><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+          {% if s.show_excerpt and item.excerpt %}<p class="service-showcase-description">{{ item.excerpt|truncatechars:170 }}</p>{% endif %}
+          <span class="service-showcase-action" aria-hidden="true">
+            <span>Explore service</span><span class="service-showcase-arrow"><i class="bi bi-arrow-right"></i></span>
+          </span>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+  {% if s.view_all_label and data.view_all_url %}<div class="service-grid-all"><a class="view-all-link" href="{{ data.view_all_url }}">{{ s.view_all_label }} <i class="bi bi-arrow-right"></i></a></div>{% endif %}
+</div>

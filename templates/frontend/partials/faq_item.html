@@ -1,0 +1,11 @@
+<div class="accordion-item" style="--faq-order: {{ counter }}">
+  <h3 class="accordion-header">
+    <button id="faq-button-{{ sid }}-{{ counter }}" class="accordion-button{% if not open %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ sid }}-{{ counter }}" aria-controls="faq-{{ sid }}-{{ counter }}" aria-expanded="{% if open %}true{% else %}false{% endif %}">
+      <span class="faq-number" aria-hidden="true">{% if counter < 10 %}0{% endif %}{{ counter }}</span>
+      <span class="faq-question-text">{{ f.question }}</span>
+    </button>
+  </h3>
+  <div id="faq-{{ sid }}-{{ counter }}" class="accordion-collapse collapse{% if open %} show{% endif %}" data-bs-parent="#faq-{{ sid }}" role="region" aria-labelledby="faq-button-{{ sid }}-{{ counter }}">
+    <div class="accordion-body">{% if f.html %}<div class="prose">{{ f.answer }}</div>{% else %}{{ f.answer|linebreaksbr }}{% endif %}</div>
+  </div>
+</div>

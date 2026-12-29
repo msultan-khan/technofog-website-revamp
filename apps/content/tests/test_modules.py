@@ -392,6 +392,49 @@ class NavigationAndPagesTests(Base):
         header = self.client.get("/").content.decode().split("</header>")[0]
         self.assertIn('href="/services/data-engineering/"', header)
 
+    def test_services_page_uses_custom_sections_and_keeps_detail_urls(self):
+        listing = self.client.get("/services/")
+        self.assertEqual(listing.status_code, 200)
+        self.assertContains(listing, "Zoho Consulting")
+        self.assertContains(listing, "service-step-card")
+        self.assertEqual(self.client.get("/services/zoho-consulting/").status_code, 200)
+        self.assertEqual(self.client.get("/services/custom-software-development/").status_code, 200)
+        page = DynamicPage.objects.get(slug="services-page")
+        self.assertEqual(page.get_absolute_url(), "/services/")
+        redirected = self.client.get("/services-page/")
+        self.assertEqual(redirected.status_code, 301)
+        self.assertEqual(redirected.url, "/services/")
+        self.client.force_login(make_user("root@t.test", SUPER_ADMIN))
+        builder = self.client.get(reverse("pages:services_page"))
+        self.assertEqual(builder.status_code, 302)
+        opened = self.client.get(builder.url)
+        self.assertEqual(opened.status_code, 200)
+        self.assertContains(opened, "services page")
+        self.assertContains(opened, "Case study columns")
+
+    def test_case_study_columns_render_widget_cards(self):
+        page = DynamicPage.objects.get(slug="services-page")
+        asset = MediaAsset.objects.filter(kind="image").first()
+        config = page.published_config
+        for section in config["sections"]:
+            if section["type"] == "case_study_columns":
+                section["settings"]["heading"] = "Selected work"
+                section["settings"]["columns"] = "3"
+                section["settings"]["items"] = [
+                    {"image": str(asset.pk), "text": "CRM rollout for a sales team", "url": "/case-studies/"},
+                    {"image": "", "text": "Automation across operations", "url": "/case-studies/"},
+                    {"image": "", "text": "A connected reporting setup", "url": ""},
+                ]
+        page.published_config = validate_config(config, "page")
+        page.draft_config = page.published_config
+        page.save(update_fields=["published_config", "draft_config"])
+        html = self.client.get("/services/").content.decode()
+        self.assertIn("case-study-card", html)
+        self.assertIn("case-study-cols-3", html)
+        self.assertIn("CRM rollout for a sales team", html)
+        self.assertIn(asset.url, html)
+        self.assertIn("case-study-arrow", html)
+
     def test_homepage_builder_redirect_and_publish_guard(self):
         from apps.accounts.roles import EDITOR
 

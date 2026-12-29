@@ -52,6 +52,8 @@ class ContentTypeDefinition(SEOFieldsMixin, models.Model):
     landing_template = models.ForeignKey("templates_manager.PageTemplate", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
                                          limit_choices_to={"kind": "category_landing"},
                                          help_text="Used for the type's main page when it has categories.")
+    listing_page = models.ForeignKey("pages.DynamicPage", null=True, blank=True, on_delete=models.SET_NULL, related_name="listing_for_types",
+                                     help_text="Optional custom-section page used for this type's main public URL.")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

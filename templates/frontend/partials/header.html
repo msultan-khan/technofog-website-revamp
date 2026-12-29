@@ -2,22 +2,40 @@
   <nav class="navbar navbar-expand-lg" aria-label="Main">
     <div class="container">
       <a class="navbar-brand" href="/">
-        {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" width="{{ site.logo.width|default:160 }}" height="{{ site.logo.height|default:40 }}">
-        {% else %}<span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span>{{ site.site_name }}{% endif %}
+        {% if site.header_style == "transparent" and has_hero_media and site.logo_dark %}<img class="header-logo" src="{{ site.logo_dark.url }}" alt="{{ site.site_name }}" width="{{ site.logo_dark.width|default:160 }}" height="{{ site.logo_dark.height|default:40 }}">
+        {% elif site.logo %}<img class="header-logo" src="{{ site.logo.url }}" alt="{{ site.site_name }}" width="{{ site.logo.width|default:160 }}" height="{{ site.logo.height|default:40 }}">
+        {% else %}<span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span><span class="brand-text">{{ site.site_name }}</span>{% endif %}
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <ul class="navbar-nav header-nav me-auto">
           {% for node in menus.header %}
             {% if node.children %}
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown mega-parent">
               <a class="nav-link dropdown-toggle{% if node.href and node.href != '/' and node.href in request.path %} active{% endif %}" href="{{ node.href|default:'#' }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if node.icon %}<i class="bi bi-{{ node.icon }} me-1"></i>{% endif %}{{ node.label }}</a>
-              <ul class="dropdown-menu">
-                {% if node.href %}<li><a class="dropdown-item fw-semibold" href="{{ node.href }}">All {{ node.label|lower }}</a></li><li><hr class="dropdown-divider"></li>{% endif %}
-                {% for child in node.children %}<li><a class="dropdown-item" href="{{ child.href }}"{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{% if child.icon %}<i class="bi bi-{{ child.icon }} me-2 text-primary"></i>{% endif %}{{ child.label }}</a></li>{% endfor %}
-              </ul>
+              <div class="dropdown-menu mega-menu">
+                <div class="mega-inner{% if node.feature_title %} has-feature{% endif %}">
+                  <div class="mega-main">
+                    <div class="mega-grid">
+                      {% for child in node.children %}
+                      <a class="mega-item" href="{{ child.href }}"{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>
+                        <span class="mega-item-head"><strong>{% if child.icon %}<i class="bi bi-{{ child.icon }} me-2" aria-hidden="true"></i>{% endif %}{{ child.label }}</strong><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                        {% if child.description %}<span class="mega-desc">{{ child.description }}</span>{% endif %}
+                      </a>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  {% if node.feature_title %}
+                  <a class="mega-feature" href="{{ node.feature_button_url|default:node.href|default:'#' }}">
+                    <span class="mega-feature-title">{{ node.feature_title }}</span>
+                    {% if node.feature_text %}<span class="mega-feature-text">{{ node.feature_text }}</span>{% endif %}
+                    {% if node.feature_button_label %}<span class="mega-feature-btn">{{ node.feature_button_label }}</span>{% endif %}
+                  </a>
+                  {% endif %}
+                </div>
+              </div>
             </li>
             {% elif node.is_button %}
             <li class="nav-item ms-lg-2"><a class="btn btn-outline-brand btn-sm px-3" href="{{ node.href }}"{% if node.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ node.label }}</a></li>
@@ -25,10 +43,24 @@
             <li class="nav-item"><a class="nav-link{% if request.path == node.href %} active{% endif %}" href="{{ node.href }}"{% if request.path == node.href %} aria-current="page"{% endif %}{% if node.new_tab %} target="_blank" rel="noopener"{% endif %}>{% if node.icon %}<i class="bi bi-{{ node.icon }} me-1"></i>{% endif %}{{ node.label }}</a></li>
             {% endif %}
           {% endfor %}
-          {% if site.header_cta_label and site.header_cta_url %}
-          <li class="nav-item ms-lg-3 mt-2 mt-lg-0"><a class="btn btn-brand" href="{{ site.header_cta_url }}">{{ site.header_cta_label }}</a></li>
-          {% endif %}
         </ul>
+        <div class="header-actions">
+          {% if site.header_show_search %}
+          <a class="header-search-link" href="/search/" aria-label="Search" title="Search"><i class="bi bi-search"></i></a>
+          {% endif %}
+          {% if site.header_cta_label and site.header_cta_url %}
+          <a class="header-cta" href="{{ site.header_cta_url }}"><span>{{ site.header_cta_label }}</span><span class="header-cta-icon" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a>
+          {% endif %}
+          {% if site.header_language_enabled %}
+          <div class="dropdown header-lang">
+            <button class="header-lang-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ site.header_language_label|default:"EN" }} <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="/">English</a></li>
+              <li><a class="dropdown-item" href="{{ site.header_language_second_url|default:'/sv/' }}">{{ site.header_language_second_name|default:"Svenska" }}<span class="lang-code">{{ site.header_language_second_label|default:"SV" }}</span></a></li>
+            </ul>
+          </div>
+          {% endif %}
+        </div>
       </div>
     </div>
   </nav>

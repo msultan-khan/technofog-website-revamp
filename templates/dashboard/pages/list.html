@@ -5,6 +5,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
   <div><h1 class="page-title">Pages</h1><p class="page-subtitle">Standalone pages such as About, Contact and legal pages. Each renders through a template or its own custom sections.</p></div>
   <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'pages:homepage' %}"><i class="bi bi-house-gear me-1"></i>Homepage Builder</a>
+  <a class="btn btn-outline-secondary" href="{% url 'pages:services_page' %}"><i class="bi bi-grid me-1"></i>Services Page</a>
   {% if create_url %}<a href="{{ create_url }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New page</a>{% endif %}</div>
 </div>
 {% endblock %}
@@ -24,7 +25,7 @@
         <td class="d-none d-lg-table-cell small">{{ p.updated_at|naturaltime }}</td>
         <td class="text-end text-nowrap">
           <a class="btn btn-sm btn-light" href="{% url 'pages:preview' p.pk %}" target="_blank" rel="noopener" title="Preview"><i class="bi bi-eye"></i><span class="visually-hidden">Preview</span></a>
-          {% if p.use_custom_sections or p.is_homepage %}<a class="btn btn-sm btn-light" href="{% url 'pages:builder' p.pk %}" title="Sections"><i class="bi bi-layout-wtf"></i><span class="visually-hidden">Sections</span></a>{% endif %}
+          {% if p.use_custom_sections or p.is_homepage or perms.pages.change_dynamicpage %}<a class="btn btn-sm btn-light" href="{% url 'pages:builder' p.pk %}" title="Sections"><i class="bi bi-layout-wtf"></i><span class="visually-hidden">Sections</span></a>{% endif %}
           <a class="btn btn-sm btn-light" href="{% url 'pages:edit' p.pk %}">Edit</a>
           {% if not p.is_homepage and perms.pages.delete_dynamicpage %}<form method="post" action="{% url 'pages:delete' p.pk %}" class="d-inline" data-confirm="Delete the page '{{ p.title }}'?" data-confirm-label="Delete">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>{% endif %}
         </td>

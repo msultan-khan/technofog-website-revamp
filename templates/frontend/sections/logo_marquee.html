@@ -1,0 +1,13 @@
+{% if data.items %}
+<div class="logo-marquee" data-speed="{{ s.speed|default:'normal' }}" data-direction="{{ s.direction|default:'left' }}">
+  <div class="logo-marquee-heading">
+    {% include "frontend/partials/heading.html" %}
+  </div>
+  <div class="logo-marquee-window">
+    <div class="logo-marquee-track">
+      {% include "frontend/partials/logo_marquee_items.html" with duplicate=False %}
+      {% include "frontend/partials/logo_marquee_items.html" with duplicate=True %}
+    </div>
+  </div>
+</div>
+{% endif %}

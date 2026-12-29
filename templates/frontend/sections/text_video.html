@@ -1,0 +1,32 @@
+{% include "frontend/partials/heading.html" %}
+{% if data.video or data.video_url or data.youtube_id %}
+<div class="text-video-media">
+  {% if data.video %}
+  <video controls playsinline preload="metadata"{% if data.image %} poster="{{ data.image.url }}"{% endif %}>
+    <source src="{{ data.video.url }}" type="{{ data.video.mime_type|default:'video/mp4' }}">
+    Your browser does not support video playback.
+  </video>
+  {% elif data.video_url %}
+  <video controls playsinline preload="metadata" src="{{ data.video_url }}"{% if data.image %} poster="{{ data.image.url }}"{% endif %}>Your browser does not support video playback.</video>
+  {% elif data.youtube_id %}
+  <a class="text-video-mobile-link" href="https://www.youtube.com/watch?v={{ data.youtube_id }}" target="_blank" rel="noopener noreferrer">
+    <img src="{% if data.image %}{{ data.image.url }}{% else %}https://i.ytimg.com/vi/{{ data.youtube_id }}/hqdefault.jpg{% endif %}" alt="" loading="lazy">
+    <span><i class="bi bi-play-fill" aria-hidden="true"></i> Watch video</span>
+  </a>
+  {% if data.image %}
+  <button type="button" class="text-video-play" data-text-video-youtube="{{ data.youtube_id }}" data-video-title="{{ s.heading|default:'Section video' }}" aria-label="Play {{ s.heading|default:'section video' }}">
+    <img src="{{ data.image.url }}" alt="" loading="lazy">
+    <span><i class="bi bi-play-fill" aria-hidden="true"></i></span>
+  </button>
+  {% else %}
+  <iframe data-video-src="https://www.youtube-nocookie.com/embed/{{ data.youtube_id }}?rel=0" title="{{ s.heading|default:'Section video' }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  {% endif %}
+  {% endif %}
+</div>
+{% elif data.image %}
+<div class="text-video-media"><img class="text-video-image" src="{{ data.image.url }}" alt="{{ data.image.alt_text }}" loading="lazy"></div>
+{% else %}
+<div class="text-video-media text-video-placeholder">
+  <span><i class="bi bi-play-circle" aria-hidden="true"></i> {{ s.placeholder_label }}</span>
+</div>
+{% endif %}
